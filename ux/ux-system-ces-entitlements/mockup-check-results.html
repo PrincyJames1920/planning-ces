@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup: Check Entitlement Popup & Result States — CES Entitlements</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #006ea8;
+      --primary-hover: #004f7a;
+      --primary-subtle: #e0f2fe;
+      --canvas: #f2f6fa;
+      --surface: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --allowed-bg: #f0fdf4;
+      --allowed-border: #bbf7d0;
+      --allowed-text: #15803d;
+      --denied-bg: #fef2f2;
+      --denied-border: #fecaca;
+      --denied-text: #b91c1c;
+      --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--canvas);
+      color: var(--text-main);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .header-bar {
+      width: 100%;
+      max-width: 960px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: #e0f2fe;
+      color: #006ea8;
+    }
+
+    .controls-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: white;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .control-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .control-btn:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .control-btn.active {
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop-mock {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      height: 620px;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Background Simulated Edit Screen Content */
+    .bg-simulator {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      padding: 28px;
+      opacity: 0.35;
+      filter: blur(1.5px);
+      pointer-events: none;
+    }
+
+    /* Modal Dialog Window */
+    .modal-dialog {
+      position: relative;
+      width: 420px;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--shadow-modal);
+      border: 1px solid var(--border-subtle);
+      z-index: 10;
+      animation: modalPop 0.2s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .close-btn:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      background: white;
+      transition: border 0.15s, box-shadow 0.15s;
+    }
+
+    .form-input.has-prefix {
+      padding-left: 26px;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 110, 168, 0.15);
+    }
+
+    .form-input.read-only {
+      background: #f1f5f9;
+      border-color: var(--border-subtle);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .btn-check {
+      width: 100%;
+      height: 40px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+      margin-top: 20px;
+    }
+
+    .btn-check:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Result Box Specification */
+    .result-container {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      animation: fadeIn 0.2s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-icon {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+    }
+
+    .result-content {
+      flex: 1;
+    }
+
+    .result-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    .result-subtext {
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 400;
+    }
+
+    /* ALLOWED State */
+    .result-allowed {
+      background-color: var(--allowed-bg);
+      border: 1px solid var(--allowed-border);
+    }
+    .result-allowed .result-title { color: var(--allowed-text); }
+    .result-allowed .result-subtext { color: #166534; }
+    .result-allowed .result-icon { color: var(--allowed-text); }
+
+    /* DENIED State */
+    .result-denied {
+      background-color: var(--denied-bg);
+      border: 1px solid var(--denied-border);
+    }
+    .result-denied .result-title { color: var(--denied-text); }
+    .result-denied .result-subtext { color: #991b1b; }
+    .result-denied .result-icon { color: var(--denied-text); }
+
+    .meta-footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-bar">
+    <div>
+      <span class="badge">UX System Mockup</span>
+      <h1 style="font-size: 20px; font-weight: 700; margin-top: 6px;">Check Entitlement Modal & Decision Outcomes</h1>
+      <p style="font-size: 14px; color: #64748b; margin-top: 2px;">Interactive demonstration of PRD-024 decision rules and PRD-025 accessible result styling.</p>
+    </div>
+  </div>
+
+  <!-- Interactive State Switcher -->
+  <div class="controls-nav">
+    <button class="control-btn active" onclick="setScenario('allowed')">Rule 5: ALLOWED ($5,000)</button>
+    <button class="control-btn" onclick="setScenario('exceeds-daily')">Rule 4: DENIED ($15,000)</button>
+    <button class="control-btn" onclick="setScenario('exceeds-per-txn')">Rule 3: DENIED ($26,000)</button>
+    <button class="control-btn" onclick="setScenario('not-eligible')">Rule 2: DENIED (RTP-Receive only)</button>
+    <button class="control-btn" onclick="setScenario('not-found')">Rule 1: DENIED (Account 9999)</button>
+    <button class="control-btn" onclick="setScenario('system-error')">Rule 6: DENIED (Fail Closed)</button>
+  </div>
+
+  <div class="modal-backdrop-mock">
+    <!-- Faux Blurred Background representing Edit Screen -->
+    <div class="bg-simulator">
+      <div style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">Edit Entitlement</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div style="height: 38px; background: #e2e8f0; border-radius: 6px;"></div>
+        <div style="height: 38px; background: #e2e8f0; border-radius: 6px;"></div>
+        <div style="height: 38px; background: #e2e8f0; border-radius: 6px;"></div>
+        <div style="height: 38px; background: #e2e8f0; border-radius: 6px;"></div>
+      </div>
+    </div>
+
+    <!-- Active Modal Dialog -->
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">Check Entitlement</h2>
+        <button class="close-btn" title="Close modal (Escape)">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Account # *</label>
+        <input type="text" id="accInput" class="form-input" value="1234">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment Type *</label>
+        <input type="text" class="form-input read-only" value="RTP" readonly title="RTP is the sole supported payment type">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Amount ($) *</label>
+        <div class="form-input-wrap">
+          <span class="currency-prefix">$</span>
+          <input type="text" id="amountInput" class="form-input has-prefix" value="5,000.00">
+        </div>
+      </div>
+
+      <button class="btn-check" onclick="runCheckAnimation()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        Check
+      </button>
+
+      <!-- Dynamic Result Container -->
+      <div id="resultBox" class="result-container result-allowed">
+        <svg id="resultIcon" class="result-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
+        </svg>
+        <div class="result-content">
+          <div id="resultTitle" class="result-title">Result: ALLOWED</div>
+          <div id="resultSubtext" class="result-subtext">Eligible · within per-txn and daily limits</div>
+        </div>
+      </div>
+
+      <div class="meta-footer">
+        Non-mutating simulation · Audited with UUID correlation ID
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scenarios = {
+      'allowed': {
+        account: '1234',
+        amount: '5,000.00',
+        decision: 'ALLOWED',
+        title: 'Result: ALLOWED',
+        subtext: 'Eligible · within per-txn and daily limits',
+        type: 'allowed'
+      },
+      'exceeds-daily': {
+        account: '1234',
+        amount: '15,000.00',
+        decision: 'DENIED',
+        title: 'Result: DENIED',
+        subtext: 'Exceeds daily limit (remaining $10,000)',
+        type: 'denied'
+      },
+      'exceeds-per-txn': {
+        account: '1234',
+        amount: '26,000.00',
+        decision: 'DENIED',
+        title: 'Result: DENIED',
+        subtext: 'Exceeds per-transaction limit ($25,000)',
+        type: 'denied'
+      },
+      'not-eligible': {
+        account: '4567',
+        amount: '1,000.00',
+        decision: 'DENIED',
+        title: 'Result: DENIED',
+        subtext: 'Not eligible for RTP-Send',
+        type: 'denied'
+      },
+      'not-found': {
+        account: '9999',
+        amount: '2,500.00',
+        decision: 'DENIED',
+        title: 'Result: DENIED',
+        subtext: 'No entitlement found',
+        type: 'denied'
+      },
+      'system-error': {
+        account: '1234',
+        amount: '500.00',
+        decision: 'DENIED',
+        title: 'Result: DENIED',
+        subtext: 'System error / missing entitlement data',
+        type: 'denied'
+      }
+    };
+
+    function setScenario(key) {
+      document.querySelectorAll('.control-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const s = scenarios[key];
+      document.getElementById('accInput').value = s.account;
+      document.getElementById('amountInput').value = s.amount;
+      renderResult(s);
+    }
+
+    function renderResult(s) {
+      const box = document.getElementById('resultBox');
+      const title = document.getElementById('resultTitle');
+      const subtext = document.getElementById('resultSubtext');
+      const icon = document.getElementById('resultIcon');
+
+      if (s.type === 'allowed') {
+        box.className = 'result-container result-allowed';
+        title.textContent = s.title;
+        subtext.textContent = s.subtext;
+        icon.innerHTML = '<path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />';
+      } else {
+        box.className = 'result-container result-denied';
+        title.textContent = s.title;
+        subtext.textContent = s.subtext;
+        icon.innerHTML = '<path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm-1.72 6.97a.75.75 0 10-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 101.06 1.06L12 13.06l1.72 1.72a.75.75 0 101.06-1.06L13.06 12l1.72-1.72a.75.75 0 10-1.06-1.06L12 10.94l-1.72-1.72z" clip-rule="evenodd" />';
+      }
+    }
+
+    function runCheckAnimation() {
+      const box = document.getElementById('resultBox');
+      box.style.opacity = '0.4';
+      setTimeout(() => {
+        box.style.opacity = '1';
+      }, 200);
+    }
+  </script>
+</body>
+</html>

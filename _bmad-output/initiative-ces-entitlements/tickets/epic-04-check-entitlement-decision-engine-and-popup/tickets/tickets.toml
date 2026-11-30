@@ -1,0 +1,23 @@
+# EPIC-04 breakdown: 2 chunky stories (BE first, FE after)
+
+[[entry]]
+id = 1
+type = "story"
+title = "US-007 [BE]: Entitlement decision engine and check audit service"
+description = "Implement POST /api/v1/entitlements/check with pure domain EntitlementDecisionEngine, sequential Rules 1-6 with exact reason codes (NO_ENTITLEMENT, NOT_ELIGIBLE, EXCEEDS_PER_TXN_LIMIT, EXCEEDS_DAILY_LIMIT, ALLOWED, SYSTEM_ERROR), static usage evaluation (non-mutating), synchronous CHECK audit with correlation UUID, and sub-second latency SLA (< 1000 ms)."
+verify = "Domain unit tests and MockMvc integration tests verify Rules 1-6 outcomes and reason codes, usage idempotency, synchronous CHECK audit record creation, and latency < 1000 ms."
+covers = ["PRD-023", "PRD-024", "PRD-025", "PRD-026", "PRD-027", "PRD-028", "NFR-003", "NFR-007"]
+after = ["2.1"]
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "US-008 [FE]: Check entitlement modal popup component"
+description = "Implement reusable CheckEntitlementModal popup component in src/features/entitlement-check/components/ mounted in the app shell, accessible from directory row Check icon and Edit screen header. Manages focus trap, Escape/backdrop dismissal, pre-filled account/paymentType, auto-focused amount input, and styled green ALLOWED / red DENIED result containers."
+verify = "Browser walkthrough verifies opening modal from directory table row and Edit header, pre-filling, focus on amount, keyboard Escape dismiss, submitting check, and rendering ALLOWED / DENIED result states without page navigation."
+covers = ["PRD-023", "PRD-024", "PRD-025", "PRD-026", "PRD-027", "PRD-028"]
+after = [1, "2.2"]
+risk = "medium"
+refine = true

@@ -1,0 +1,23 @@
+# EPIC-03 breakdown: 2 chunky stories (BE first, FE after)
+
+[[entry]]
+id = 1
+type = "story"
+title = "US-005 [BE]: Entitlement creation, update, limit validations, and audit logging"
+description = "Implement POST /api/v1/entitlements and PUT /api/v1/entitlements/{accountNumber}-{paymentType} with limit validation (scale <= 2, positive, daily >= per-txn, per-txn <= $25k), duplicate 409 check, client scope, natural key immutability, synchronous CREATE/EDIT audit logging, and zero deletion."
+verify = "MockMvc tests verify successful create and edit, 400 validation rejections for scale/relationships/limits/immutability, 409 on duplicate key, 403 on client mismatch, synchronous CREATE/EDIT audit event creation, and 405 on DELETE."
+covers = ["PRD-016", "PRD-017", "PRD-018", "PRD-019", "PRD-020", "PRD-021", "PRD-022"]
+after = ["2.1"]
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "US-006 [FE]: Create and edit entitlement form screens"
+description = "Create Entitlement (/entitlements/new) and Edit Entitlement (/entitlements/:id/edit) forms in MUI v6 with exact labels ('Per Transaction Limit', 'Daily Transaction Limit'), product chips with arrows, locked natural key fields on edit, green 'Check' button on edit only, inline validation errors, duplicate conflict banner, and cancel/success handling."
+verify = "Browser walkthrough verifies create and edit flows, field validation on blur/submit, product chip selection, green Check button appearing on Edit only, read-only field locking on Edit, and duplicate alert display."
+covers = ["PRD-016", "PRD-017", "PRD-018", "PRD-019", "PRD-020", "PRD-021", "PRD-022"]
+after = [1, "2.2"]
+risk = "medium"
+refine = true

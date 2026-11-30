@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup: Audit & Reports (Screen 4) — CES Entitlements</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #006ea8;
+      --primary-hover: #004f7a;
+      --canvas: #f2f6fa;
+      --surface: #ffffff;
+      --sidebar: #edf9ff;
+      --sidebar-border: #d4edfc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --blue: #006ea8;
+      --blue-bg: #e0f2fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--canvas);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .nav-item:hover {
+      background: #e2f2fe;
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: #e0f2fe;
+      color: var(--primary);
+      font-weight: 600;
+      position: relative;
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      background: var(--primary);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .nav-item.disabled {
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Main Area */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      height: 64px;
+      background: white;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-search {
+      width: 320px;
+      height: 36px;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0 12px 0 34px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .content-area {
+      padding: 28px;
+      flex: 1;
+    }
+
+    .view-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: var(--primary);
+    }
+
+    .link-obs {
+      font-size: 12px;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .link-obs:hover {
+      text-decoration: underline;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: white;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .filter-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .filter-select,
+    .filter-input {
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: white;
+    }
+
+    .btn-apply {
+      height: 36px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 0 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Summary Tiles */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: white;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-main);
+    }
+
+    .metric-allowed .metric-value {
+      color: var(--green);
+    }
+
+    .metric-denied .metric-value {
+      color: var(--red);
+    }
+
+    /* Chart Section */
+    .chart-card {
+      background: white;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .chart-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-box {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* SVG Stacked Bar Chart */
+    .chart-container {
+      width: 100%;
+      height: 180px;
+      display: flex;
+      align-items: flex-end;
+      gap: 24px;
+      padding: 10px 0 20px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .chart-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar-stack {
+      width: 36px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 4px 4px 0 0;
+      overflow: hidden;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .bar-stack:hover {
+      opacity: 0.85;
+    }
+
+    .bar-allowed {
+      background: #15803d;
+      width: 100%;
+    }
+
+    .bar-denied {
+      background: #b91c1c;
+      width: 100%;
+    }
+
+    .col-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* Table */
+    .table-card {
+      background: white;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      padding: 12px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-main);
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-allowed {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .status-denied {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .status-saved {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .status-success {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    /* Toast Container */
+    #toastContainer {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+    }
+
+    .toast {
+      background: #1e293b;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(10px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="#006ea8">
+        <path d="M4 10h16v10H4z" />
+        <path d="M12 2L2 9h20L12 2z" />
+      </svg>
+      <span class="brand-title">CES Entitlements</span>
+    </div>
+    <ul class="nav-list">
+      <li>
+        <a class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M3 9h18" />
+            <path d="M9 21V9" />
+          </svg>
+          Entitlements
+        </a>
+      </li>
+      <li>
+        <a class="nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          Audit & Reports
+        </a>
+      </li>
+      <li>
+        <span class="nav-item disabled">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          Workflow (V2)
+        </span>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main View -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div style="position: relative;">
+        <svg style="position: absolute; left: 10px; top: 10px; color: #94a3b8;" width="16" height="16"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input type="text" class="topbar-search" placeholder="Search..." readonly>
+      </div>
+      <div class="topbar-right">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div
+            style="width: 32px; height: 32px; border-radius: 50%; background: #e0f2fe; color: #006ea8; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px;">
+            BU</div>
+          <span style="font-size: 14px; font-weight: 600;">Bank User</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- View Header with Export and Observability Links -->
+      <div class="view-header">
+        <div>
+          <h1 style="font-size: 24px; font-weight: 700; color: #1e293b;">Audit & Reports</h1>
+          <p style="font-size: 13px; color: #64748b; margin-top: 4px;">Comprehensive operational ledger, simulation
+            outcomes, and volume trends.</p>
+        </div>
+        <div class="header-actions">
+          <div class="btn-group">
+            <button class="btn-outline" onclick="showToast('Coming soon')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Export CSV
+            </button>
+            <button class="btn-outline" onclick="showToast('Coming soon')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              Export PDF
+            </button>
+          </div>
+          <a class="link-obs" onclick="showToast('Coming soon')">
+            Observability dashboard (NewRelic) ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-item">
+          <label class="filter-label">Date Range</label>
+          <select class="filter-select">
+            <option selected>Last 7 days</option>
+            <option>Today</option>
+            <option>Last 30 days</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label class="filter-label">Client</label>
+          <select class="filter-select">
+            <option selected>All Clients</option>
+            <option>Qualia</option>
+            <option>SoftPro</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label class="filter-label">Account #</label>
+          <input type="text" class="filter-input" placeholder="e.g. 1234">
+        </div>
+        <div class="filter-item">
+          <label class="filter-label">Event Type</label>
+          <select class="filter-select">
+            <option selected>All Events</option>
+            <option>Check</option>
+            <option>Create</option>
+            <option>Edit</option>
+            <option>Sign in</option>
+            <option>Sign out</option>
+          </select>
+        </div>
+        <button class="btn-apply" onclick="showToast('Filters applied')">Apply</button>
+      </div>
+
+      <!-- 4 Summary Metric Tiles -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">Checks run</span>
+          <span class="metric-value">1,248</span>
+        </div>
+        <div class="metric-card metric-allowed">
+          <span class="metric-label">Allowed</span>
+          <span class="metric-value">1,196</span>
+        </div>
+        <div class="metric-card metric-denied">
+          <span class="metric-label">Denied</span>
+          <span class="metric-value">52</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Limit changes</span>
+          <span class="metric-value">9</span>
+        </div>
+      </div>
+
+      <!-- Stacked Bar Daily Trend Chart -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span>Entitlement checks per day</span>
+          <div class="chart-legend">
+            <div class="legend-item"><span class="legend-box" style="background: #15803d;"></span> Allowed</div>
+            <div class="legend-item"><span class="legend-box" style="background: #b91c1c;"></span> Denied</div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <!-- 7 Days Stacked Bars -->
+          <div class="chart-col">
+            <div class="bar-stack" style="height: 120px;" title="Nov 24: 165 Allowed, 8 Denied">
+              <div class="bar-denied" style="height: 10px;"></div>
+              <div class="bar-allowed" style="height: 110px;"></div>
+            </div>
+            <span class="col-label">Nov 24</span>
+          </div>
+          <div class="chart-col">
+            <div class="bar-stack" style="height: 140px;" title="Nov 25: 182 Allowed, 11 Denied">
+              <div class="bar-denied" style="height: 12px;"></div>
+              <div class="bar-allowed" style="height: 128px;"></div>
+            </div>
+            <span class="col-label">Nov 25</span>
+          </div>
+          <div class="chart-col">
+            <div class="bar-stack" style="height: 110px;" title="Nov 26: 150 Allowed, 6 Denied">
+              <div class="bar-denied" style="height: 8px;"></div>
+              <div class="bar-allowed" style="height: 102px;"></div>
+            </div>
+            <span class="col-label">Nov 26</span>
+          </div>
+          <div class="chart-col">
+            <div class="bar-stack" style="height: 155px;" title="Nov 27: 198 Allowed, 9 Denied">
+              <div class="bar-denied" style="height: 10px;"></div>
+              <div class="bar-allowed" style="height: 145px;"></div>
+            </div>
+            <span class="col-label">Nov 27</span>
+          </div>
+          <div class="chart-col">
+            <div class="bar-stack" style="height: 135px;" title="Nov 28: 174 Allowed, 7 Denied">
+              <div class="bar-denied" style="height: 8px;"></div>
+              <div class="bar-allowed" style="height: 127px;"></div>
+            </div>
+            <span class="col-label">Nov 28</span>
+          </div>
+          <div class="chart-col">
+            <div class="bar-stack" style="height: 90px;" title="Nov 29: 118 Allowed, 4 Denied">
+              <div class="bar-denied" style="height: 5px;"></div>
+              <div class="bar-allowed" style="height: 85px;"></div>
+            </div>
+            <span class="col-label">Nov 29</span>
+          </div>
+          <div class="chart-col">
+            <div class="bar-stack" style="height: 165px;" title="Nov 30 (Today): 209 Allowed, 7 Denied">
+              <div class="bar-denied" style="height: 9px;"></div>
+              <div class="bar-allowed" style="height: 156px;"></div>
+            </div>
+            <span class="col-label" style="font-weight: 700; color: #006ea8;">Today</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chronological Audit Log Table -->
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 160px;">Time</th>
+              <th style="width: 180px;">User</th>
+              <th>Action</th>
+              <th style="width: 140px;">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight: 500; color: #64748b;">Nov 30, 14:02</td>
+              <td style="font-weight: 600;">Bank User</td>
+              <td>Check 1234</td>
+              <td><span class="status-pill status-allowed">Allowed</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight: 500; color: #64748b;">Nov 30, 13:47</td>
+              <td style="font-weight: 600;">Bank User</td>
+              <td>Edit 4567</td>
+              <td><span class="status-pill status-saved">Saved</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight: 500; color: #64748b;">Nov 30, 11:15</td>
+              <td style="font-weight: 600;">SoftPro</td>
+              <td>Check 8901</td>
+              <td><span class="status-pill status-denied">Denied</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight: 500; color: #64748b;">Nov 30, 09:30</td>
+              <td style="font-weight: 600;">Bank User</td>
+              <td>Sign in (SSO)</td>
+              <td><span class="status-pill status-success">Success</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script>
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>${msg}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3500);
+    }
+  </script>
+</body>
+
+</html>

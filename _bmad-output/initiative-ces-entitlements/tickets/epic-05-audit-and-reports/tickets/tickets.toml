@@ -1,0 +1,23 @@
+# EPIC-05 breakdown: 2 chunky stories (BE first, FE after)
+
+[[entry]]
+id = 1
+type = "story"
+title = "US-009 [BE]: Audit log synthesizer and reports query service"
+description = "Implement unified GET /api/v1/reports endpoint with summary metrics, daily checks time-series aggregation, and audit log querying. Include 30-day relative synthetic audit log generator with 4 canonical current-day seed records, client authorization scoping, own-login session isolation, multi-parameter filtering, and append-only immutability."
+verify = "MockMvc tests verify reports endpoint payload schema, relative date calculations, 4 canonical seed records, client scoping, own-login isolation, and immutability."
+covers = ["PRD-029", "PRD-030", "PRD-031", "PRD-032", "PRD-033", "PRD-034", "NFR-005", "NFR-006"]
+after = ["1.1"]
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "US-010 [FE]: Audit and reports dashboard and visualization UI"
+description = "Implement /reports dashboard in MUI v6 with filter bar (date range, client, account, event type), 4 summary metric KPI cards, Recharts stacked bar chart ('Entitlement checks per day'), 4-column audit log table with local timestamp formatting ('MMM d, HH:mm'), event type status chips, and 'Coming soon' toast notifications for export placeholders and NewRelic link."
+verify = "Browser walkthrough verifies filter interactions, KPI calculations, chart rendering with tooltip, localized timestamp format, and 'Coming soon' feedback on export and NewRelic actions."
+covers = ["PRD-029", "PRD-030", "PRD-031", "PRD-032", "PRD-033", "PRD-034", "PRD-037", "NFR-005", "NFR-006"]
+after = [1, "1.2"]
+risk = "medium"
+refine = true

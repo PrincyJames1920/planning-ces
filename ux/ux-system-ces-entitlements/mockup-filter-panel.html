@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup: Filter Panel Popover — CES Entitlements</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #006ea8;
+      --primary-hover: #004f7a;
+      --canvas: #f2f6fa;
+      --surface: #ffffff;
+      --sidebar: #edf9ff;
+      --sidebar-border: #d4edfc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --shadow-dropdown: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--canvas);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .nav-item:hover {
+      background: #e2f2fe;
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: #e0f2fe;
+      color: var(--primary);
+      font-weight: 600;
+      position: relative;
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      background: var(--primary);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .nav-item.disabled {
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .nav-badge-v2 {
+      margin-left: auto;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    /* Main Area */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      height: 64px;
+      background: white;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-search {
+      width: 320px;
+      height: 36px;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0 12px 0 34px;
+      font-size: 13px;
+      color: #94a3b8;
+      position: relative;
+      cursor: not-allowed;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .content-area {
+      padding: 28px;
+      flex: 1;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn-create {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Search & Filter Container */
+    .search-filter-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      width: 300px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 12px 0 32px;
+      font-family: inherit;
+      font-size: 14px;
+      background: white;
+    }
+
+    .btn-filter {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--primary);
+      background: #e0f2fe;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      color: var(--primary);
+      transition: all 0.15s;
+    }
+
+    .btn-filter .badge-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* Popover Filter Panel */
+    .filter-popover {
+      position: absolute;
+      top: 46px;
+      left: 250px;
+      width: 320px;
+      background: white;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      box-shadow: var(--shadow-dropdown);
+      padding: 20px;
+      z-index: 100;
+      animation: popIn 0.15s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .filter-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-group {
+      margin-bottom: 14px;
+    }
+
+    .filter-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .filter-select {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      background: white;
+    }
+
+    .filter-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn-clear {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      color: var(--text-main);
+    }
+
+    .btn-apply {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Table Mock */
+    .table-container {
+      background: white;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #ffffff;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-main);
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      background: #e0f2fe;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="#006ea8">
+        <path d="M4 10h16v10H4z"/>
+        <path d="M12 2L2 9h20L12 2z"/>
+      </svg>
+      <span class="brand-title">CES Entitlements</span>
+    </div>
+    <ul class="nav-list">
+      <li>
+        <a class="nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>
+          </svg>
+          Entitlements
+        </a>
+      </li>
+      <li>
+        <a class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          Audit & Reports
+        </a>
+      </li>
+      <li>
+        <span class="nav-item disabled">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          Workflow (V2)
+          <span class="nav-badge-v2">V2</span>
+        </span>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main View -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div style="position: relative;">
+        <svg style="position: absolute; left: 10px; top: 10px; color: #94a3b8;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="topbar-search" placeholder="Search..." readonly>
+      </div>
+      <div class="topbar-right">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="user-profile">
+          <div class="avatar">BU</div>
+          <span style="font-size: 14px; font-weight: 600;">Bank User</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="page-header">
+        <h1 class="page-title">Entitlements</h1>
+        <button class="btn-create">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          + Create Entitlement
+        </button>
+      </div>
+
+      <!-- Search & Filter Area with Open Popover -->
+      <div class="search-filter-bar">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-input" placeholder="Search account or client (Press Enter)">
+        </div>
+
+        <button class="btn-filter" title="Toggle filters">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+          </svg>
+          <span class="badge-dot"></span>
+        </button>
+
+        <!-- Popover Filter Panel -->
+        <div class="filter-popover">
+          <div class="filter-title">
+            <span>Filter Entitlements</span>
+            <span style="font-size: 11px; font-weight: 500; color: #006ea8; background: #e0f2fe; padding: 2px 6px; border-radius: 4px;">Active</span>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Client</label>
+            <select class="filter-select">
+              <option>All Clients</option>
+              <option selected>Qualia</option>
+              <option>SoftPro</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Channel</label>
+            <select class="filter-select">
+              <option>All Channels</option>
+              <option selected>Qualia Shield</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Payment Type</label>
+            <select class="filter-select">
+              <option selected>All</option>
+              <option>RTP</option>
+            </select>
+          </div>
+
+          <div class="filter-actions">
+            <button class="btn-clear">Clear Filters</button>
+            <button class="btn-apply">Apply Filters</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Table Demo -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Client ⇅</th>
+              <th>Account ⇅</th>
+              <th>Channel ⇅</th>
+              <th>Product Eligibility</th>
+              <th>Payment Type</th>
+              <th>Per Transaction Limit ⇅</th>
+              <th>Day Limit ⇅</th>
+              <th>Deploy</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight: 600;">Qualia</td>
+              <td>1234</td>
+              <td>Qualia Shield</td>
+              <td><span class="chip">RTP-Send</span></td>
+              <td>RTP</td>
+              <td style="font-weight: 600;">$25,000</td>
+              <td style="font-weight: 600;">$250,000</td>
+              <td>D1234</td>
+              <td>
+                <span style="cursor: pointer; margin-right: 12px;" title="Edit">✏️</span>
+                <span style="cursor: pointer;" title="Check">🛡️</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight: 600;">Qualia</td>
+              <td>4567</td>
+              <td>Qualia Shield</td>
+              <td><span class="chip">RTP-Send & RTP-Receive</span></td>
+              <td>RTP</td>
+              <td style="font-weight: 600;">$20,000</td>
+              <td style="font-weight: 600;">$750,000</td>
+              <td>D1234</td>
+              <td>
+                <span style="cursor: pointer; margin-right: 12px;" title="Edit">✏️</span>
+                <span style="cursor: pointer;" title="Check">🛡️</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+</body>
+</html>

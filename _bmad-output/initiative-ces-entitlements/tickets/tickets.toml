@@ -1,0 +1,40 @@
+# Initiative breakdown: 5 epics in build order
+
+[[epic]]
+id = 1
+slug = "epic-01-sign-in-session-and-app-shell"
+title = "EPIC-01: Sign-in, session and app shell"
+description = "Authentication via mock corporate SSO and admin fallback, session token continuity, deterministic sign-in progress states, and persistent app shell with left sidebar and top bar placeholders."
+covers = ["PRD-001", "PRD-002", "PRD-003", "PRD-004", "PRD-005", "PRD-006", "PRD-007", "PRD-008", "PRD-009", "PRD-035", "PRD-037", "NFR-001", "NFR-002", "NFR-009"]
+
+[[epic]]
+id = 2
+slug = "epic-02-entitlement-directory-and-search"
+title = "EPIC-02: Entitlement directory and search"
+description = "Directory listing of seed entitlements, multi-filter search popover, server-side column sorting, numbered pagination, and row actions opening the edit view and check popup."
+covers = ["PRD-010", "PRD-011", "PRD-012", "PRD-013", "PRD-014", "PRD-015", "PRD-036", "NFR-004"]
+after = [{ epic = 1, needs = "the backend skeleton, auth, and session foundation" }]
+
+[[epic]]
+id = 3
+slug = "epic-03-create-and-edit-entitlement"
+title = "EPIC-03: Create and edit entitlement"
+description = "Create and edit entitlement forms with policy validation, immutability rules, duplicate key conflict prevention, client authorization, and green header check button."
+covers = ["PRD-016", "PRD-017", "PRD-018", "PRD-019", "PRD-020", "PRD-021", "PRD-022"]
+after = [{ epic = 2, needs = "the directory listing and reference data endpoints" }]
+
+[[epic]]
+id = 4
+slug = "epic-04-check-entitlement-decision-engine-and-popup"
+title = "EPIC-04: Check entitlement (decision engine + popup)"
+description = "Deterministic fail-closed decision evaluation engine against static usage, and accessible Check Entitlement modal popup dialog launched from list rows and edit screen."
+covers = ["PRD-023", "PRD-024", "PRD-025", "PRD-026", "PRD-027", "PRD-028", "NFR-003", "NFR-007"]
+after = [{ epic = 2, needs = "the entitlement data model and seed catalog" }]
+
+[[epic]]
+id = 5
+slug = "epic-05-audit-and-reports"
+title = "EPIC-05: Audit and reports"
+description = "30-day relative audit seed synthesizer, unified reports query endpoint with client/user isolation, summary tiles, daily stacked bar chart, and 4-column audit log table."
+covers = ["PRD-029", "PRD-030", "PRD-031", "PRD-032", "PRD-033", "PRD-034", "NFR-005", "NFR-006"]
+after = [{ epic = 1, needs = "the audit event repository and user session context" }]

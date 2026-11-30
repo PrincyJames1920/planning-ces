@@ -1,0 +1,9 @@
+# BMAD install (re-create with: npx bmad-method install ... then /bmad setup)
+.agents/
+_bmad/*
+# ...but keep our own BMAD customizations
+!_bmad/custom/
+_bmad/custom/*.user.toml
+ux/screenshots/
+*.code-workspace
+

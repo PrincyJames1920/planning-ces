@@ -1,0 +1,23 @@
+# EPIC-02 breakdown: 2 chunky stories (BE first, FE after)
+
+[[entry]]
+id = 1
+type = "story"
+title = "US-003 [BE]: List, search, filter, and sort entitlements with client scope and paging"
+description = "Load JSON seed data, implement client-scoped GET /api/v1/entitlements with search, filter, server-side sorting (PRD-036), paging, single entitlement lookup by slug, and reference data endpoints."
+verify = "MockMvc tests verify seed rows (1234, 4567, 8901), client isolation for held clients, server-side column sorting, paging size 10, search on account/client, and reference endpoints."
+covers = ["PRD-010", "PRD-011", "PRD-012", "PRD-013", "PRD-014", "PRD-015", "PRD-036", "NFR-004"]
+after = ["1.1"]
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "US-004 [FE]: Entitlements directory screen"
+description = "Directory view at /entitlements with top action bar, search input, filter panel popover, sortable 9-column data table, numbered pager, row Edit navigation, and row Check icon opening modal popup."
+verify = "Browser walkthrough verifies loading seed data, search by account/client, filter by channel, sorting column headers, pagination, Edit icon navigating to edit screen, and Check icon opening popup modal."
+covers = ["PRD-010", "PRD-011", "PRD-012", "PRD-013", "PRD-014", "PRD-015", "PRD-036", "NFR-004"]
+after = [1, "1.2"]
+risk = "medium"
+refine = true

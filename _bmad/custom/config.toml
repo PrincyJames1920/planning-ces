@@ -1,0 +1,9 @@
+# BMAD configuration for frontend-bmad
+[core]
+project_name = "SmartBank-Frontend"
+output_folder = "{project-root}/_bmad-output"
+
+[modules.bmm]
+planning_artifacts = "{project-root}/../planning-bmad"
+implementation_artifacts = "{project-root}"
+project_knowledge = "{project-root}/../planning-bmad"

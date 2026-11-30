@@ -1,0 +1,23 @@
+# EPIC-01 breakdown: 2 chunky stories (BE first, FE after)
+
+[[entry]]
+id = 1
+type = "story"
+title = "US-001 [BE]: Backend skeleton, seed loading, mock SSO/admin sign-in, session, audit of sign-in/out"
+description = "Bootstrap Spring Boot Clean Architecture, JSON seed loaders, mock corporate SSO, BCrypt admin fallback with toggle, Bearer token session repository, audit logging for auth events, health endpoint, and CORS."
+verify = "MockMvc tests verify SSO login, admin password login, invalid credentials failure, session token resolution, logout audit event, health endpoint at /actuator/health, and ArchUnit architecture rules."
+covers = ["PRD-001", "PRD-002", "PRD-003", "PRD-005", "PRD-006", "PRD-007", "PRD-008", "PRD-009", "NFR-001", "NFR-002", "NFR-009"]
+after = []
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "US-002 [FE]: App skeleton, MUI theme from DESIGN.md, login + sign-in progress states, route guard, app shell"
+description = "Vite React TypeScript setup, MUI theme tokens, two-panel login screen, deterministic progress states (Authenticating... spinner to green tick), route guard, left sidebar navigation, and top bar placeholders."
+verify = "Browser walkthrough verifies two-panel login, SSO flow showing Authenticating... spinner then success tick, landing on /entitlements, top bar placeholders showing Coming soon, and user sign-out."
+covers = ["PRD-001", "PRD-002", "PRD-003", "PRD-004", "PRD-005", "PRD-006", "PRD-007", "PRD-008", "PRD-009", "PRD-035", "PRD-037", "NFR-001", "NFR-009"]
+after = [1]
+risk = "medium"
+refine = true
