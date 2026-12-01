@@ -2,7 +2,7 @@
 title: "Architecture Spine: CES Entitlements"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.4.0
+version: 1.5.0
 category: delivery
 status: final
 created: "2026-11-30"
@@ -82,7 +82,7 @@ flowchart TD
         FEAT --> SHARED
     end
 
-    subgraph Backend["Backend Clean Architecture (Java 21 + Spring Boot 3)"]
+    subgraph Backend["Backend Clean Architecture (Java 17 + Spring Boot 3)"]
         API["API Layer (@RestController, DTOs, Advice)<br>com.bank.ces.entitlements.api"]
         APP["Application Layer (Use-Case Services, Commands)<br>com.bank.ces.entitlements.application"]
         DOM["Domain Layer (Entities, Pure Decision Engine, Repos)<br>com.bank.ces.entitlements.domain"]
@@ -325,12 +325,12 @@ flowchart LR
   - Ensure all form fields link error messages via `aria-describedby` and maintain full keyboard tab navigation (`UI-01`).
 - **Why:** MUI provides mature, WCAG 2.1 AA accessible data tables, chip selectors, and form components out of the box, drastically accelerating delivery and preventing hand-rolled UI defects.
 
-### AD-14: Framework Baseline — Spring Boot 3.5.16 (Option A)
-- **Serves:** Governance compliance · **Applies:** `STACK-02`, `ARCH-01`
+### AD-14: Framework Baseline — Spring Boot 3.5.16 & Java 17 LTS (Option A)
+- **Serves:** Governance compliance · **Applies:** `STACK-01`, `STACK-02`, `ARCH-01`
 - **Binds:** Backend framework and runtime ecosystem.
 - **Prevents:** Governance drift, unexpected breaking framework changes, and migration friction during the POC.
-- **Rule:** Retain **Spring Boot 3.5.16** for the POC per governance rule `STACK-02` (Option A). Spring Boot 3.5.16 is the stable 3.x baseline with active support running through 2032. All core Spring framework and standard libraries managed by the Spring Boot 3.5.16 BOM (Jackson, JUnit Jupiter, Mockito, AssertJ, Spring Security Crypto, Jakarta Validation) are aligned without overriding BOM-managed versions.
-- **Why:** Complies strictly with enterprise governance `STACK-02`, eliminates dependency version churn for a zero-infrastructure in-memory POC, and provides stable compatibility with Java 21 LTS.
+- **Rule:** Retain **Spring Boot 3.5.16** for the POC per governance rule `STACK-02` (Option A), compiled and run on **Java 17 LTS (`17.0.10+`)** per `STACK-01` with Maven `<java.version>17</java.version>`. No Java 21-only language features (e.g., virtual threads, record patterns in `switch`, `SequencedCollection`) may be used. Spring Boot 3.5.16 is the stable 3.x baseline with active support running through 2032. All core Spring framework and standard libraries managed by the Spring Boot 3.5.16 BOM (Jackson, JUnit Jupiter, Mockito, AssertJ, Spring Security Crypto, Jakarta Validation) are aligned without overriding BOM-managed versions.
+- **Why:** Complies strictly with enterprise governance `STACK-01` and `STACK-02`, eliminates dependency version churn for a zero-infrastructure in-memory POC, and provides stable compatibility with Java 17 LTS (installed workstation runtime `17.0.10`).
 
 ### AD-15: Persistent Left Sidebar and App Shell Architecture
 - **Serves:** `PRD-001`, `PRD-002`, `PRD-003`, `PRD-037` · **Applies:** `ARCH-10`, `UI-01`, `UI-05`
@@ -362,7 +362,7 @@ flowchart LR
 - **Rule:**
   - **Three-Repository Polyrepo Layout:** Code and planning artifacts are separated into three sibling Git repositories under the shared workspace parent:
     1. `planning-ces/` — Holds BMAD agent definitions and skills (`.agents/`, `_bmad/`, `_bmad-output/`), governance docs (`docs/`), PRDs (`prds/`), UX specs (`ux/`), and architecture spines (`architecture/`). No application source code lives here.
-    2. `../backend-ces/` (`ces-entitlements-api`) — Holds the Java 21 + Spring Boot 3 Maven backend (`src/`, `mvnw`, `mvnw.cmd`, `pom.xml`, and `README.md`).
+    2. `../backend-ces/` (`ces-entitlements-api`) — Holds the Java 17 + Spring Boot 3 Maven backend (`src/`, `mvnw`, `mvnw.cmd`, `pom.xml`, and `README.md`).
     3. `../frontend-ces/` (`ces-entitlements-ui`) — Holds the React 18 + TypeScript + Vite frontend (`src/`, `e2e/`, `index.html`, `package.json`, `tsconfig.json`, `vite.config.ts`, and `README.md`).
   - **Unchanged Internal Source Trees:** Directory and package structures inside `../backend-ces/` (`com.bank.ces.entitlements.*`, `src/main/resources/seed/`) and `../frontend-ces/` (`src/app/`, `src/features/`, `src/shared/`, `e2e/`) remain unchanged.
   - **Per-Repo Documentation & VCS Hygiene:** Each repository maintains its own root `README.md` (`../backend-ces/README.md` documents local backend execution, seed data location, and test credentials per `SEC-02` and `DOC-01`; `../frontend-ces/README.md` documents local frontend setup and E2E execution), independent feature branches (`feature/US-xxx-...` per `PR-01`), and story-prefixed commit messages (`US-xxx:` per `PR-02`).
@@ -391,30 +391,30 @@ flowchart LR
 
 All dependencies are verified on the web for mutual compatibility, support lifecycle, and pinned to exact stable release versions (`STACK-07`):
 
-### 5.1 Backend Stack (Java 21 + Spring Boot 3)
+### 5.1 Backend Stack (Java 17 + Spring Boot 3)
 | Dependency / Tool | Exact Version | Support Status & Role / Justification | Source Checked |
 | :--- | :--- | :--- | :--- |
-| **Java SDK (Temurin)** | `21.0.13.1+2` | Active LTS (security patch release November 2026) (`STACK-01`). | Adoptium Release Matrix |
-| **Spring Boot Parent** | `3.5.16` | Final stable release of the 3.x line on Maven Central (June 2026; commercial support runs to 2032) (`STACK-02`). | Maven Central / Spring.io |
+| **Java SDK (LTS)** | `17.0.10+` (Java 17 LTS) | Active LTS (installed: `17.0.10`); Maven `<java.version>17</java.version>`; no Java 21-only language features (`STACK-01`). | Local SDK / Governance `STACK-01` |
+| **Spring Boot Parent** | `3.5.16` | Final stable release of the 3.x line on Maven Central (June 2026; commercial support runs to 2032); supports Java 17+ (`STACK-02`). | Maven Central / Spring.io |
 | **Spring Boot Actuator**| `managed by Spring Boot BOM` | System health checks at `/actuator/health`. | Spring Boot 3.5.16 BOM |
 | **Spring Web MVC** | `managed by Spring Boot BOM` | Core REST API servlet handling (`ARCH-07`). | Spring Boot 3.5.16 BOM |
 | **Jakarta Validation** | `managed by Spring Boot BOM` | Declarative request payload validation (`jakarta.validation`). | Spring Boot 3.5.16 BOM |
 | **Spring Security Crypto**| `managed by Spring Boot BOM` | BCrypt password hashing for admin fallback (`SEC-02`). | Spring Boot 3.5.16 BOM |
 | **Jackson Databind** | `managed by Spring Boot BOM` | High-performance JSON seed loading and serialization. | Spring Boot 3.5.16 BOM |
-| **springdoc-openapi** | `2.8.5` | OpenAPI 3.0 / Swagger UI documentation generation (`STACK-05`). | Maven Central |
-| **Spotless Plugin** | `2.44.3` | Code formatting build enforcement (`CODE-01`). | Maven Central |
-| **google-java-format** | `1.25.2` | Google Java Style formatting engine (`CODE-01`). | Maven Central |
-| **Checkstyle Plugin** | `3.6.0` | Static code analysis enforcement with Checkstyle `10.21.2` (`CODE-01`). | Maven Central |
-| **ArchUnit** | `1.4.0` | Automated architectural layering enforcement (`ARCH-09`). | Maven Central |
+| **springdoc-openapi** | `2.8.5` | OpenAPI 3.0 / Swagger UI documentation generation; supports Spring Boot 3.x and Java 17 (`STACK-05`). | Maven Central |
+| **Spotless Plugin** | `2.44.3` | Code formatting build enforcement; supports Java 17 (`CODE-01`). | Maven Central |
+| **google-java-format** | `1.21.0` | Google Java Style formatting engine; `1.21.0` is the latest release supporting Java 17 runtime (`1.22.0+` requires Java 21) (`CODE-01`). | Maven Central / GitHub Releases |
+| **Checkstyle Plugin** | `3.6.0` | Static code analysis enforcement with Checkstyle `10.21.2` (supports Java 11+) (`CODE-01`). | Maven Central |
+| **ArchUnit** | `1.4.0` | Automated architectural layering enforcement; supports Java 17 bytecode (`ARCH-09`). | Maven Central |
 | **JUnit 5 (Jupiter)** | `managed by Spring Boot BOM` | Modern test execution platform (`TEST-01`). | Spring Boot 3.5.16 BOM |
 | **AssertJ** | `managed by Spring Boot BOM` | Fluent test assertions (`TEST-01`). | Spring Boot 3.5.16 BOM |
 | **Mockito** | `managed by Spring Boot BOM` | Test mocking framework (`TEST-01`). | Spring Boot 3.5.16 BOM |
-| **JaCoCo** | `0.8.12` | Code coverage reporting ($\ge 80\%$ line, $100\%$ decision branch) (`TEST-07`). | Maven Central |
+| **JaCoCo** | `0.8.12` | Code coverage reporting ($\ge 80\%$ line, $100\%$ decision branch); supports Java 17 (`TEST-07`). | Maven Central |
 
 ### 5.2 Frontend Stack (React 18 + TypeScript + Vite)
 | Dependency / Tool | Exact Version | Support Status & Role / Justification | Source Checked |
 | :--- | :--- | :--- | :--- |
-| **Node.js** | `26.13.1` | Active LTS (latest 26.x patch v26.13.1 Nov 11, 2026; EOL April 2029) (`STACK-03`). | Node.js Release Matrix |
+| **Node.js** | `22.14.0+` (Node 22 LTS) | Active LTS (installed: `22.14`; Maintenance LTS through April 2027); verified compatible with all pinned frontend tools (`STACK-03`). | Node.js Release Matrix |
 | **React & React DOM** | `18.3.1` | Stable React 18 LTS baseline; flawless peer compatibility (`STACK-03`). | npm registry |
 | **TypeScript** | `5.7.3` | Strict static typing (`"strict": true`) (`CODE-02`). | npm registry |
 | **Vite** | `6.0.7` | High-performance build tool and local proxy server (`STACK-03`). | npm registry |
@@ -697,6 +697,7 @@ The following architectural concerns are deferred beyond this POC, citing their 
 | **Automated Security Scanning** | Out of scope for rapid local prototyping (`SEC-01`). | Vulnerability scanning via Snyk / Wiz / OWASP Dependency-Check before merge (`SEC-10`, `TEST-09`). | Security review prior to production readiness assessment. |
 | **Export File Generation (CSV/PDF)** | Non-blocking compliance placeholder in POC (`PRD-033`). | CSV and PDF export — library TBD (`PRD-033`). | Formal compliance audit review workflow requirement. |
 | **Maker-Checker Governance (Workflow V2)** | Tab is disabled; single operator sufficient for POC (`PRD-002`). | Dual-control (maker-checker) approval workflow (`PRD-002`, `PRD-021`). | Operational handover to high-risk production payment desks. |
+| **Runtime Upgrade (Java 21 LTS & Node 26 LTS)** | POC workstation runs Java 17.0.10 and Node 22.14 LTS (`STACK-01`, `STACK-03`). | Upgrade backend to Java 21 LTS (enabling virtual threads, record patterns in `switch`, `SequencedCollection`, and `google-java-format` 1.25+) and frontend runtime to Node 26 LTS (`STACK-01`, `STACK-03`). | Transition from local POC workstation to shared CI/CD or production build environments. |
 
 ---
 

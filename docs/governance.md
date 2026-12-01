@@ -33,7 +33,7 @@ RULE ARCH-15 [POC]: Fail closed. Any missing, invalid or unexpected state during
 RULE ARCH-16 [POC]: Audit trail is append-only. Audit events are created by the Application layer for sign-in (success and failure), sign-out, create, edit and check. No API exists to update or delete an audit event.
 RULE ARCH-17 [TARGET]: Production path: UI -> AWS API Gateway -> CES microservice -> entitlement repository, with JWT-based auth and NewRelic observability. The POC structure must not block this path.
 CATEGORY: TECH STACK
-RULE STACK-01 [POC]: Backend language: Java 21 (LTS).
+- RULE STACK-01 [POC]: Backend language: Java 17 (LTS). Do not use Java 21+ only features (virtual threads, record patterns in switch, SequencedCollection). [TARGET]: Java 21 LTS. 
 RULE STACK-02 [POC]: Backend framework: Spring Boot 3.x (latest stable 3.x), Spring Web (MVC), Bean Validation (jakarta.validation), Jackson. Build tool: Maven with the Maven Wrapper (mvnw) committed.
 RULE STACK-03 [POC]: Frontend: React 18+ with TypeScript in strict mode ("strict": true), built with Vite. Node.js LTS.
 RULE STACK-04 [POC]: Frontend libraries: React Router (routing), TanStack Query (server state), React Hook Form + Zod (forms and validation), Recharts (Audit & Reports chart), one component library chosen in architecture (e.g. MUI). No other UI or state libraries without an architecture decision.
