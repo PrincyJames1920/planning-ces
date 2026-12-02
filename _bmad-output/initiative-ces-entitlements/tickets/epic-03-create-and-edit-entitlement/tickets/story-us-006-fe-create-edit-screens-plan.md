@@ -3,7 +3,7 @@ title: 'US-006 [FE] Create and edit entitlement form screens'
 type: feature
 ticket: 2
 created: '2026-12-02'
-status: ready-for-dev
+status: in-progress
 baseline_revision: 'db530373590428cacaf69648079712e27e9f5a54'
 route: full
 route_source: pinned
@@ -175,7 +175,24 @@ context:
 
 ## Implementation Notes
 
-*To be populated during implementation. Record decisions, file touches, surprises.*
+### Current corrective pass: create-then-edit client/channel hydration (2026-12-02)
+
+The original screen implementation is already delivered. Execute ONLY this corrective pass; the remaining original tasks and design notes below are historical context, not instructions to rebuild or change unrelated behavior.
+
+Verified root cause:
+- Frontend `src/features/entitlements/components/EntitlementForm.tsx` uses client IDs as Select values and sends `data.client` unchanged on POST.
+- Backend `application/service/CreateEntitlementUseCase.java` authorizes client names case-insensitively and persists `request.client()` unchanged. `application/dto/EntitlementResponse.java` documents `client` as the owning client name and returns the stored value unchanged.
+- Edit matches only `clientName === entitlement.client`, sets unmatched clients to an empty string, and consequently has no Channel options. Existing seeded names work; newly persisted lowercase IDs do not.
+- Existing form tests render Edit without a matching route parameter and never prove create-then-edit hydration.
+
+Corrective tasks (all application changes stay in the sibling Frontend-ces repository):
+1. In `src/features/entitlements/components/EntitlementForm.tsx`, preserve internal Select IDs but send the selected reference client's canonical name in Create. Resolve Edit client by exact ID or case-insensitive name (including case-insensitive ID when necessary) so records created by the old UI work too. An unresolved client must surface an explicit loading/submission error, not silently become an empty value or send an invalid identifier. Restore the stable React Hook Form `reset` dependency instead of suppressing exhaustive-deps; do not attribute this bug to reset timing or deployment null values. Do not modify unrelated styling, toast, validation, backend or shared HTTP behavior.
+2. In `src/features/entitlements/types/entitlement.types.ts`, document the client-name request/response invariant; adjust types only if needed for this fix. Update directly related API documentation if warranted.
+3. Add focused regression cases in the existing `EntitlementForm.test.tsx`, using MSW and `src/test/renderWithProviders.tsx` with real Routes and :id parameters. Drive valid Create submissions for both Qualia and SoftPro, assert POST has the canonical name, then fetch the persisted response and navigate to Edit (preferably through the directory Edit action) and assert visible Client and Channel values plus locked Client/Account/Payment Type. Include legacy ID-valued and case-varied names and a clearly surfaced unmatched-client error. Verify channel options remain available/editable and PUT continues omitting immutable fields. Tests must exercise user-visible values, not merely headings/button labels, and names must include AC-054, AC-056 or AC-062 as appropriate.
+4. Keep mock persistence faithful to the backend: POST stores the submitted client unchanged. Do not normalize mocks to hide the defect. Avoid changing global seeded fixtures (accounts 7777/8765 previously introduced multiple em-dashes and broke a directory assertion); use test-local response overrides where practical. Fix directly coupled fixture/test failures only, not unrelated existing issues.
+5. Run targeted form regressions first without global coverage, then `npm run lint`, `npm run typecheck`, and `npm test` in Frontend-ces. On shared-host timeout contention, rerun with one Vitest worker rather than weakening assertions, timeouts or coverage thresholds. Report exact exit status and coverage; never call a failed coverage command successful. No commit or push unless requested.
+
+Success signal: a valid UI-created record persists the canonical client name, and both new and already-created legacy records visibly prefill Client and Channel on their real Edit routes, proven by regression tests.
 
 ## Plan Change Log
 
