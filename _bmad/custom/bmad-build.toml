@@ -1,6 +1,0 @@
-[workflow]
-persistent_facts = [
-  "Polyrepo code layout (user decision 2026-12-01): BMAD and all planning artifacts live only in planning-ces. Backend code lives in the sibling repo ../backend-ces (Maven project ces-entitlements-api; this is what the architecture spine calls backend/). Frontend code lives in ../frontend-ces (Vite project ces-entitlements-ui; this is what the spine calls frontend/). Never create backend/ or frontend/ folders inside planning-ces.",
-  "[BE] stories write code only in ../backend-ces; [FE] stories write code only in ../frontend-ces. Build plans stay in planning-ces.",
-  "Version control: create the story branch (feature/US-xxx-short-title) and make all code commits (messages start with 'US-xxx:') inside the target code repo, not in planning-ces. planning-ces stays on main; commit plan files there separately.",
-]
