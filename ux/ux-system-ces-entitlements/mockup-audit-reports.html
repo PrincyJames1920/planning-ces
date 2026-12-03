@@ -1,774 +1,306 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mockup: Audit & Reports (Screen 4) — CES Entitlements</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Screenshot-aligned Audit & Reports prototype. Synthetic local data; no backend requests.">
+  <title>Audit & Reports — CES Entitlements Mockup</title>
   <style>
     :root {
-      --primary: #006ea8;
-      --primary-hover: #004f7a;
-      --canvas: #f2f6fa;
-      --surface: #ffffff;
-      --sidebar: #edf9ff;
-      --sidebar-border: #d4edfc;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border: #cbd5e1;
-      --border-subtle: #e2e8f0;
-      --green: #15803d;
-      --green-bg: #f0fdf4;
-      --red: #b91c1c;
-      --red-bg: #fef2f2;
-      --blue: #006ea8;
-      --blue-bg: #e0f2fe;
+      --primary: #006ea8; --primary-hover: #004f7a; --canvas: #f2f6fa;
+      --surface: #fff; --subtle: #f8fafc; --sidebar: #edf9ff; --sidebar-border: #d4edfc;
+      --text: #1e293b; --muted: #64748b; --border: #cbd5e1; --divider: #e2e8f0;
+      --checks: #15803d; --allowed: #006ea8; --denied: #b91c1c; --changes: #b45309;
+      --allowed-bg: #f0faff; --denied-bg: #fff8f9;
+      --chart-allowed: #0994dc; --chart-denied: #ff2563;
+      --export: #0b7a07; --export-hover: #085f05;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 14px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button { border-radius: 4px; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, .bar:focus-visible {
+      outline: 3px solid var(--primary); outline-offset: 3px;
     }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--canvas);
-      color: var(--text-main);
-      display: flex;
-      height: 100vh;
-      overflow: hidden;
+    svg { flex-shrink: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; width: 240px; background: var(--sidebar); border-right: 1px solid var(--sidebar-border); }
+    .brand { display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 18px; font-size: 18px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand svg { color: var(--primary); }
+    nav { padding: 24px 12px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-bottom: 4px; padding: 8px 12px; color: var(--muted); text-decoration: none; border-radius: 6px; }
+    .nav-item.active { background: #e0f2fe; color: var(--primary); font-weight: 600; border-left: 3px solid var(--primary); padding-left: 9px; }
+    .nav-item.disabled { color: var(--muted); opacity: .7; cursor: not-allowed; }
+    .v2 { font-size: 10px; background: var(--divider); padding: 1px 5px; border-radius: 8px; }
+    .shell { margin-left: 240px; min-width: 0; }
+    .topbar { height: 64px; display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--divider); }
+    .global-search { height: 32px; width: 200px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); text-align: left; font-size: 12px; }
+    .bell { border: 0; background: #e0f2fe; color: var(--primary); width: 32px; height: 32px; border-radius: 50%; }
+    .identity { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .identity small { display: block; color: var(--muted); }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #e0f2fe; color: var(--primary); font-weight: 700; }
+    main { padding: 20px 24px 40px; }
+    h1 { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .context { margin: 0; font-size: 12px; }
+    .exports { display: flex; gap: 8px; }
+    .export { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--export); background: var(--export); color: white; font-size: 12px; font-weight: 600; }
+    .export.outline { color: var(--export); background: transparent; }
+    .export:hover { background: var(--export-hover); color: white; }
+    .dashboard { background: var(--surface); border-radius: 4px; padding: 12px 12px 48px; }
+    .filters { display: flex; align-items: center; gap: 16px; padding: 0 0 16px; background: var(--subtle); }
+    .filter-icon { display: grid; place-items: center; width: 36px; height: 36px; background: #e0f2fe; color: var(--text); }
+    .filter-control { flex: 1; min-width: 0; }
+    .filter-control input, .filter-control select { height: 36px; width: 100%; padding: 0 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--muted); font-size: 12px; }
+    .filter-control input::placeholder { color: var(--muted); opacity: 1; }
+    .search { height: 36px; padding: 0 24px; border: 1px solid var(--primary); color: var(--primary); background: var(--surface); font-size: 12px; font-weight: 600; }
+    .search:hover { background: #e0f2fe; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding: 16px 0 0; margin-bottom: 44px; }
+    .metric { min-height: 80px; position: relative; border: 1px solid currentColor; border-radius: 4px; padding: 10px; color: var(--checks); }
+    .metric.allowed { color: var(--allowed); background: var(--allowed-bg); }
+    .metric.denied { color: var(--denied); background: var(--denied-bg); }
+    .metric.changes { color: var(--changes); }
+    .metric-value { display: block; font-size: 18px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .metric-label { display: block; margin-top: 16px; font-size: 12px; font-weight: 600; }
+    .metric svg { position: absolute; right: 12px; top: 14px; }
+    .lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+    h2 { margin: 0 0 12px; font-size: 13px; font-weight: 500; }
+    figure { margin: 0; }
+    .chart-card { border: 1px solid var(--divider); border-radius: 4px; padding: 24px 16px 16px; min-height: 266px; }
+    .plot { position: relative; height: 170px; padding: 0 8px 0 36px; }
+    .grid-lines { position: absolute; left: 36px; right: 8px; top: 0; bottom: 24px; }
+    .grid-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--divider); }
+    .grid-line span { position: absolute; right: calc(100% + 10px); top: -9px; font-size: 10px; color: var(--muted); }
+    .columns { position: relative; display: flex; gap: 8px; align-items: flex-end; height: 100%; }
+    .column { height: 100%; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+    .bar { width: min(100%, 28px); display: flex; flex-direction: column; justify-content: flex-end; border-radius: 2px 2px 0 0; position: relative; }
+    .bar:hover { filter: brightness(.92); }
+    .segment { display: block; width: 100%; }
+    .segment.allowed { background: var(--chart-allowed); }
+    .segment.denied { background: var(--chart-denied); }
+    .date { height: 24px; padding-top: 4px; font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .legend { display: flex; gap: 16px; margin: 24px 0 0 16px; font-size: 10px; }
+    .key { display: inline-block; height: 8px; width: 8px; margin-right: 4px; background: var(--chart-allowed); }
+    .key.denied { background: var(--chart-denied); }
+    .chart-tooltip { position: absolute; bottom: 8px; left: 20px; right: 20px; background: var(--text); color: white; padding: 8px; border-radius: 4px; font-size: 11px; z-index: 1; pointer-events: none; }
+    .table-frame { border: 1px solid var(--divider); border-radius: 4px; overflow: auto; max-height: 226px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    th { position: sticky; top: 0; background: var(--surface); padding: 16px 12px; color: var(--muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
+    td { padding: 10px 12px; border-top: 1px solid var(--subtle); font-size: 13px; }
+    tbody tr:nth-child(odd) { background: var(--subtle); }
+    .result-allowed, .result-success { color: var(--checks); }
+    .result-denied, .result-failed { color: var(--denied); }
+    .observability { width: 100%; min-height: 36px; margin-top: 8px; border: 0; background: var(--primary); color: white; display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; }
+    .observability:hover { background: var(--primary-hover); }
+    .empty { color: var(--muted); text-align: center; padding: 48px 12px; }
+    .chart-card .empty { min-height: 170px; }
+    #toast { position: fixed; right: 24px; bottom: 24px; max-width: calc(100% - 48px); background: var(--text); color: white; border-radius: 6px; padding: 12px 20px; z-index: 10; }
+    #toast:empty { padding: 0; }
+    @media (max-width: 1200px) { .metrics { gap: 16px; } .filters { gap: 8px; } .lower { gap: 20px; } }
+    @media (max-width: 999px) {
+      .sidebar { width: 180px; } .brand { font-size: 14px; padding: 0 12px; } .shell { margin-left: 180px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 28px; }
+      .lower { grid-template-columns: minmax(0, 1fr); } .filters { flex-wrap: wrap; }
+      .filter-control { flex: 1 1 35%; } main { padding: 20px 16px; } .global-search { width: 150px; }
     }
-
-    /* Left Sidebar */
-    .sidebar {
-      width: 240px;
-      background: var(--sidebar);
-      border-right: 1px solid var(--sidebar-border);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .sidebar-header {
-      height: 64px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 20px;
-      border-bottom: 1px solid var(--sidebar-border);
-    }
-
-    .brand-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .nav-list {
-      list-style: none;
-      padding: 16px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-muted);
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.15s;
-    }
-
-    .nav-item:hover {
-      background: #e2f2fe;
-      color: var(--text-main);
-    }
-
-    .nav-item.active {
-      background: #e0f2fe;
-      color: var(--primary);
-      font-weight: 600;
-      position: relative;
-    }
-
-    .nav-item.active::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 6px;
-      bottom: 6px;
-      width: 3px;
-      background: var(--primary);
-      border-radius: 0 4px 4px 0;
-    }
-
-    .nav-item.disabled {
-      color: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    /* Main Area */
-    .main-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-    }
-
-    .topbar {
-      height: 64px;
-      background: white;
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 0 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .topbar-search {
-      width: 320px;
-      height: 36px;
-      background: #f8fafc;
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      padding: 0 12px 0 34px;
-      font-size: 13px;
-      color: #94a3b8;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .content-area {
-      padding: 28px;
-      flex: 1;
-    }
-
-    .view-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 20px;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-outline {
-      background: white;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 6px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s;
-    }
-
-    .btn-outline:hover {
-      background: #f8fafc;
-      border-color: var(--primary);
-    }
-
-    .link-obs {
-      font-size: 12px;
-      color: var(--primary);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-
-    .link-obs:hover {
-      text-decoration: underline;
-    }
-
-    /* Filter Bar */
-    .filter-bar {
-      background: white;
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 16px;
-      display: flex;
-      align-items: flex-end;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .filter-item {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .filter-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .filter-select,
-    .filter-input {
-      height: 36px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0 10px;
-      font-size: 13px;
-      font-family: inherit;
-      color: var(--text-main);
-      background: white;
-    }
-
-    .btn-apply {
-      height: 36px;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 0 20px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Summary Tiles */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .metric-card {
-      background: white;
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .metric-label {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .metric-value {
-      font-size: 26px;
-      font-weight: 700;
-      line-height: 1.1;
-      color: var(--text-main);
-    }
-
-    .metric-allowed .metric-value {
-      color: var(--green);
-    }
-
-    .metric-denied .metric-value {
-      color: var(--red);
-    }
-
-    /* Chart Section */
-    .chart-card {
-      background: white;
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 24px;
-    }
-
-    .chart-title {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .chart-legend {
-      display: flex;
-      gap: 16px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-box {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-    }
-
-    /* SVG Stacked Bar Chart */
-    .chart-container {
-      width: 100%;
-      height: 180px;
-      display: flex;
-      align-items: flex-end;
-      gap: 24px;
-      padding: 10px 0 20px 0;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .chart-col {
-      flex: 1;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .bar-stack {
-      width: 36px;
-      display: flex;
-      flex-direction: column;
-      border-radius: 4px 4px 0 0;
-      overflow: hidden;
-      cursor: pointer;
-      transition: opacity 0.15s;
-    }
-
-    .bar-stack:hover {
-      opacity: 0.85;
-    }
-
-    .bar-allowed {
-      background: #15803d;
-      width: 100%;
-    }
-
-    .bar-denied {
-      background: #b91c1c;
-      width: 100%;
-    }
-
-    .col-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    /* Table */
-    .table-card {
-      background: white;
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 14px;
-    }
-
-    th {
-      padding: 12px 18px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-bottom: 2px solid var(--border-subtle);
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-
-    td {
-      padding: 14px 18px;
-      border-bottom: 1px solid #f1f5f9;
-      color: var(--text-main);
-    }
-
-    tr:hover td {
-      background: #f8fafc;
-    }
-
-    .status-pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .status-allowed {
-      background: var(--green-bg);
-      color: var(--green);
-    }
-
-    .status-denied {
-      background: var(--red-bg);
-      color: var(--red);
-    }
-
-    .status-saved {
-      background: var(--blue-bg);
-      color: var(--blue);
-    }
-
-    .status-success {
-      background: var(--green-bg);
-      color: var(--green);
-    }
-
-    /* Toast Container */
-    #toastContainer {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 1000;
-    }
-
-    .toast {
-      background: #1e293b;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      animation: slideUp 0.2s ease-out;
-    }
-
-    @keyframes slideUp {
-      from {
-        transform: translateY(10px);
-        opacity: 0;
-      }
-
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
+    @media (max-width: 599px) {
+      .sidebar { position: static; width: 100%; } .brand { height: 48px; } nav { padding: 4px 12px; display: flex; flex-wrap: wrap; gap: 4px; }
+      .nav-item { font-size: 12px; margin: 0; } .shell { margin-left: 0; } .topbar { height: 56px; padding: 0 12px; gap: 8px; }
+      .global-search { flex: 1; min-width: 0; } .identity small { display: none; } .metrics { grid-template-columns: minmax(0, 1fr); }
+      .toolbar { align-items: flex-start; flex-direction: column; } .filter-icon { display: none; }
+      .export, .search, .observability, .global-search, .bell, .nav-item, .filter-control input, .filter-control select { min-height: 44px; }
+      .filter-control { flex-basis: 100%; } .search { width: 100%; }
+      .dashboard { padding-bottom: 20px; } .table-frame { max-width: 100%; } .topbar .bell { width: 44px; }
     }
   </style>
 </head>
-
 <body>
-
-  <!-- Left Sidebar -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-10m-6 0h6v6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M5 14v6h14v-6M12 3v12m-5-5 5 5 5-5"/></symbol>
+    <symbol id="ledger" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2h6v2M8 9h8M8 13h8M8 17h5"/></symbol>
+  </svg>
   <aside class="sidebar">
-    <div class="sidebar-header">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="#006ea8">
-        <path d="M4 10h16v10H4z" />
-        <path d="M12 2L2 9h20L12 2z" />
-      </svg>
-      <span class="brand-title">CES Entitlements</span>
-    </div>
-    <ul class="nav-list">
-      <li>
-        <a class="nav-item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <path d="M3 9h18" />
-            <path d="M9 21V9" />
-          </svg>
-          Entitlements
-        </a>
-      </li>
-      <li>
-        <a class="nav-item active">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="20" x2="18" y2="10" />
-            <line x1="12" y1="20" x2="12" y2="4" />
-            <line x1="6" y1="20" x2="6" y2="14" />
-          </svg>
-          Audit & Reports
-        </a>
-      </li>
-      <li>
-        <span class="nav-item disabled">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="18" cy="5" r="3" />
-            <circle cx="6" cy="12" r="3" />
-            <circle cx="18" cy="19" r="3" />
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-          </svg>
-          Workflow (V2)
-        </span>
-      </li>
-    </ul>
+    <a class="brand" href="index.html" aria-label="CES Entitlements — mockup index">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 10 5v2H2V7zm-8 9h3v8H4zm7 0h3v8h-3zm7 0h3v8h-3zM2 21h20v2H2z"/></svg>
+      CES Entitlements
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="nav-item" href="index.html" aria-label="Entitlements — return to mockup index">▢ Entitlements</a>
+      <a class="nav-item active" href="#reports" aria-current="page"><svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><use href="#ledger"/></svg>Audit &amp; Reports</a>
+      <span class="nav-item disabled" aria-disabled="true">⌁ Workflow (V2) <span class="v2">V2</span></span>
+    </nav>
   </aside>
-
-  <!-- Main View -->
-  <div class="main-wrapper">
+  <div class="shell">
     <header class="topbar">
-      <div style="position: relative;">
-        <svg style="position: absolute; left: 10px; top: 10px; color: #94a3b8;" width="16" height="16"
-          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
-        <input type="text" class="topbar-search" placeholder="Search..." readonly>
-      </div>
-      <div class="topbar-right">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <div
-            style="width: 32px; height: 32px; border-radius: 50%; background: #e0f2fe; color: #006ea8; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px;">
-            BU</div>
-          <span style="font-size: 14px; font-weight: 600;">Bank User</span>
-        </div>
-      </div>
+      <button class="global-search placeholder" type="button" aria-label="Global search, coming soon">⌕&nbsp; Search...</button>
+      <button class="bell placeholder" type="button" aria-label="Notifications, coming soon">♧</button>
+      <div class="identity"><span class="avatar">BU</span><span>Bank User<small>Operations</small></span><span aria-hidden="true">⌄</span></div>
     </header>
-
-    <main class="content-area">
-      <!-- View Header with Export and Observability Links -->
-      <div class="view-header">
-        <div>
-          <h1 style="font-size: 24px; font-weight: 700; color: #1e293b;">Audit & Reports</h1>
-          <p style="font-size: 13px; color: #64748b; margin-top: 4px;">Comprehensive operational ledger, simulation
-            outcomes, and volume trends.</p>
-        </div>
-        <div class="header-actions">
-          <div class="btn-group">
-            <button class="btn-outline" onclick="showToast('Coming soon')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              Export CSV
-            </button>
-            <button class="btn-outline" onclick="showToast('Coming soon')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              Export PDF
-            </button>
-          </div>
-          <a class="link-obs" onclick="showToast('Coming soon')">
-            Observability dashboard (NewRelic) ↗
-          </a>
+    <main id="reports">
+      <h1>Audit &amp; Reports</h1>
+      <div class="toolbar">
+        <p class="context">Audit &amp; Reports</p>
+        <div class="exports">
+          <button type="button" class="export placeholder"><svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#download"/></svg>Export CSV</button>
+          <button type="button" class="export outline placeholder"><svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#download"/></svg>Export PDF</button>
         </div>
       </div>
-
-      <!-- Filter Bar -->
-      <div class="filter-bar">
-        <div class="filter-item">
-          <label class="filter-label">Date Range</label>
-          <select class="filter-select">
-            <option selected>Last 7 days</option>
-            <option>Today</option>
-            <option>Last 30 days</option>
-          </select>
+      <section class="dashboard" aria-label="Audit reporting dashboard">
+        <form class="filters" id="filters" aria-label="Report filters">
+          <span class="filter-icon" aria-hidden="true">☷</span>
+          <label class="filter-control"><span class="sr-only">Date Range</span><select id="range"><option value="7">Last 7 days</option><option value="1">Today</option><option value="30">Last 30 days</option></select></label>
+          <label class="filter-control"><span class="sr-only">Client</span><select id="client"><option value="">Client</option><option>Qualia</option><option>SoftPro</option></select></label>
+          <label class="filter-control"><span class="sr-only">Account #</span><input id="account" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Account #" title="Account number must contain digits only"></label>
+          <label class="filter-control"><span class="sr-only">Event Type</span><select id="event"><option value="">Event Type</option><option value="SIGN_IN">Sign in</option><option value="SIGN_OUT">Sign out</option><option value="CHECK">Check</option><option value="CREATE">Create</option><option value="EDIT">Edit</option></select></label>
+          <button class="search" type="submit">Search</button>
+        </form>
+        <div class="metrics" aria-label="Summary metrics">
+          <div class="metric"><span class="metric-value" id="checks">—</span><span class="metric-label">Checks run</span><svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#trend"/></svg></div>
+          <div class="metric allowed"><span class="metric-value" id="allowed">—</span><span class="metric-label">Allowed</span><svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#trend"/></svg></div>
+          <div class="metric denied"><span class="metric-value" id="denied">—</span><span class="metric-label">Denied</span><svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#trend"/></svg></div>
+          <div class="metric changes"><span class="metric-value" id="changes">—</span><span class="metric-label">Limit changes</span><svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#trend"/></svg></div>
         </div>
-        <div class="filter-item">
-          <label class="filter-label">Client</label>
-          <select class="filter-select">
-            <option selected>All Clients</option>
-            <option>Qualia</option>
-            <option>SoftPro</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label class="filter-label">Account #</label>
-          <input type="text" class="filter-input" placeholder="e.g. 1234">
-        </div>
-        <div class="filter-item">
-          <label class="filter-label">Event Type</label>
-          <select class="filter-select">
-            <option selected>All Events</option>
-            <option>Check</option>
-            <option>Create</option>
-            <option>Edit</option>
-            <option>Sign in</option>
-            <option>Sign out</option>
-          </select>
-        </div>
-        <button class="btn-apply" onclick="showToast('Filters applied')">Apply</button>
-      </div>
-
-      <!-- 4 Summary Metric Tiles -->
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-label">Checks run</span>
-          <span class="metric-value">1,248</span>
-        </div>
-        <div class="metric-card metric-allowed">
-          <span class="metric-label">Allowed</span>
-          <span class="metric-value">1,196</span>
-        </div>
-        <div class="metric-card metric-denied">
-          <span class="metric-label">Denied</span>
-          <span class="metric-value">52</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Limit changes</span>
-          <span class="metric-value">9</span>
-        </div>
-      </div>
-
-      <!-- Stacked Bar Daily Trend Chart -->
-      <div class="chart-card">
-        <div class="chart-title">
-          <span>Entitlement checks per day</span>
-          <div class="chart-legend">
-            <div class="legend-item"><span class="legend-box" style="background: #15803d;"></span> Allowed</div>
-            <div class="legend-item"><span class="legend-box" style="background: #b91c1c;"></span> Denied</div>
-          </div>
-        </div>
-
-        <div class="chart-container">
-          <!-- 7 Days Stacked Bars -->
-          <div class="chart-col">
-            <div class="bar-stack" style="height: 120px;" title="Nov 24: 165 Allowed, 8 Denied">
-              <div class="bar-denied" style="height: 10px;"></div>
-              <div class="bar-allowed" style="height: 110px;"></div>
+        <div class="lower">
+          <section aria-labelledby="chart-heading">
+            <h2 id="chart-heading">Entitlement Checks per day</h2>
+            <figure class="chart-card" aria-describedby="chart-summary">
+              <div id="chart"></div>
+              <div class="legend"><span><i class="key"></i>Allowed</span><span><i class="key denied"></i>Denied</span></div>
+              <figcaption class="sr-only" id="chart-summary"></figcaption>
+            </figure>
+          </section>
+          <section aria-labelledby="trail-heading">
+            <h2 id="trail-heading">Audit Trail</h2>
+            <div class="table-frame" tabindex="0" role="region" aria-label="Scrollable Audit Trail">
+              <table>
+                <caption class="sr-only">Four newest matching audit events. Synthetic prototype preview; metrics include all matching events.</caption>
+                <thead><tr><th scope="col">Time</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Result</th></tr></thead>
+                <tbody id="events"></tbody>
+              </table>
             </div>
-            <span class="col-label">Nov 24</span>
-          </div>
-          <div class="chart-col">
-            <div class="bar-stack" style="height: 140px;" title="Nov 25: 182 Allowed, 11 Denied">
-              <div class="bar-denied" style="height: 12px;"></div>
-              <div class="bar-allowed" style="height: 128px;"></div>
-            </div>
-            <span class="col-label">Nov 25</span>
-          </div>
-          <div class="chart-col">
-            <div class="bar-stack" style="height: 110px;" title="Nov 26: 150 Allowed, 6 Denied">
-              <div class="bar-denied" style="height: 8px;"></div>
-              <div class="bar-allowed" style="height: 102px;"></div>
-            </div>
-            <span class="col-label">Nov 26</span>
-          </div>
-          <div class="chart-col">
-            <div class="bar-stack" style="height: 155px;" title="Nov 27: 198 Allowed, 9 Denied">
-              <div class="bar-denied" style="height: 10px;"></div>
-              <div class="bar-allowed" style="height: 145px;"></div>
-            </div>
-            <span class="col-label">Nov 27</span>
-          </div>
-          <div class="chart-col">
-            <div class="bar-stack" style="height: 135px;" title="Nov 28: 174 Allowed, 7 Denied">
-              <div class="bar-denied" style="height: 8px;"></div>
-              <div class="bar-allowed" style="height: 127px;"></div>
-            </div>
-            <span class="col-label">Nov 28</span>
-          </div>
-          <div class="chart-col">
-            <div class="bar-stack" style="height: 90px;" title="Nov 29: 118 Allowed, 4 Denied">
-              <div class="bar-denied" style="height: 5px;"></div>
-              <div class="bar-allowed" style="height: 85px;"></div>
-            </div>
-            <span class="col-label">Nov 29</span>
-          </div>
-          <div class="chart-col">
-            <div class="bar-stack" style="height: 165px;" title="Nov 30 (Today): 209 Allowed, 7 Denied">
-              <div class="bar-denied" style="height: 9px;"></div>
-              <div class="bar-allowed" style="height: 156px;"></div>
-            </div>
-            <span class="col-label" style="font-weight: 700; color: #006ea8;">Today</span>
-          </div>
+            <button type="button" class="observability placeholder" aria-describedby="observability-description">Observability Dashboard<svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#trend"/></svg></button>
+            <span class="sr-only" id="observability-description">NewRelic observability dashboard placeholder</span>
+          </section>
         </div>
-      </div>
-
-      <!-- Chronological Audit Log Table -->
-      <div class="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 160px;">Time</th>
-              <th style="width: 180px;">User</th>
-              <th>Action</th>
-              <th style="width: 140px;">Result</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="font-weight: 500; color: #64748b;">Nov 30, 14:02</td>
-              <td style="font-weight: 600;">Bank User</td>
-              <td>Check 1234</td>
-              <td><span class="status-pill status-allowed">Allowed</span></td>
-            </tr>
-            <tr>
-              <td style="font-weight: 500; color: #64748b;">Nov 30, 13:47</td>
-              <td style="font-weight: 600;">Bank User</td>
-              <td>Edit 4567</td>
-              <td><span class="status-pill status-saved">Saved</span></td>
-            </tr>
-            <tr>
-              <td style="font-weight: 500; color: #64748b;">Nov 30, 11:15</td>
-              <td style="font-weight: 600;">SoftPro</td>
-              <td>Check 8901</td>
-              <td><span class="status-pill status-denied">Denied</span></td>
-            </tr>
-            <tr>
-              <td style="font-weight: 500; color: #64748b;">Nov 30, 09:30</td>
-              <td style="font-weight: 600;">Bank User</td>
-              <td>Sign in (SSO)</td>
-              <td><span class="status-pill status-success">Success</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      </section>
+      <p class="sr-only" id="update-status" role="status"></p>
     </main>
   </div>
-
-  <div id="toastContainer"></div>
-
+  <div id="toast" role="status" aria-live="polite"></div>
   <script>
-    function showToast(msg) {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      toast.className = 'toast';
-      toast.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span>${msg}</span>
-      `;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.remove();
-      }, 3500);
+    // Local synthetic data only: submissions never call a service or mutate entitlements.
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dayAt = offset => { const day = new Date(today); day.setDate(day.getDate() + offset); return day; };
+    const dayKey = day => `${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`;
+    const records = [];
+    function add(offset, hour, minute, type, result, client, account, actor = 'Bank User') {
+      const time = dayAt(offset); time.setHours(hour, minute);
+      records.push({ time, type, result, client, account, actor });
     }
+    const allowed = [162, 182, 202, 318, 202, 74, 56];
+    const denied = [8, 8, 8, 12, 8, 6, 2];
+    for (let day = -29; day <= 0; day++) {
+      const index = day + 6;
+      const counts = index >= 0 ? [allowed[index], denied[index]] : [40, 3];
+      for (let outcome = 0; outcome < 2; outcome++) {
+        for (let i = 0; i < counts[outcome]; i++) {
+          if (day === 0 && i === 0) continue;
+          const softpro = i % 3 === 0;
+          add(day, 8, i % 60, 'CHECK', outcome ? 'Denied' : 'Allowed', softpro ? 'SoftPro' : 'Qualia', softpro ? '8901' : '1234', softpro ? 'SoftPro' : 'Bank User');
+        }
+      }
+    }
+    add(0, 14, 2, 'CHECK', 'Allowed', 'Qualia', '1234');
+    add(0, 13, 47, 'EDIT', 'Saved', 'Qualia', '4567');
+    add(0, 11, 15, 'CHECK', 'Denied', 'SoftPro', '8901', 'SoftPro');
+    add(0, 9, 30, 'SIGN_IN', 'Success', null, '');
+    for (let i = 0; i < 8; i++) add(-1 - i % 6, 10, i, i % 2 ? 'CREATE' : 'EDIT', 'Saved', 'Qualia', '4567');
+    const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+    const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
+    const actionNames = { CHECK: 'Check', CREATE: 'Create', EDIT: 'Edit', SIGN_IN: 'Sign in (SSO)', SIGN_OUT: 'Sign out' };
+    let toastTimer;
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      document.getElementById('toast').textContent = message;
+      toastTimer = setTimeout(() => { document.getElementById('toast').textContent = ''; }, 3500);
+    }
+    document.querySelectorAll('.placeholder').forEach(button => button.addEventListener('click', () => showToast('Coming soon')));
+    function renderChart(buckets) {
+      const chart = document.getElementById('chart');
+      chart.replaceChildren();
+      const summary = document.getElementById('chart-summary');
+      summary.textContent = buckets.map(b => `${dateFormat.format(b.date)}: ${b.allowed} Allowed, ${b.denied} Denied`).join('; ');
+      if (!buckets.some(b => b.allowed + b.denied)) {
+        chart.innerHTML = '<p class="empty">No checks in this period</p>';
+        return;
+      }
+      const max = Math.max(...buckets.map(b => b.allowed + b.denied));
+      const step = Math.max(1, Math.ceil(max / 4 / 10) * 10);
+      const ceiling = step * 4;
+      const plot = document.createElement('div'); plot.className = 'plot';
+      const grid = document.createElement('div'); grid.className = 'grid-lines'; grid.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i <= 4; i++) {
+        const line = document.createElement('div'); line.className = 'grid-line'; line.style.bottom = `${i * 25}%`;
+        const label = document.createElement('span'); label.textContent = String(ceiling * i / 4);
+        line.append(label); grid.append(line);
+      }
+      const columns = document.createElement('div'); columns.className = 'columns';
+      const tooltip = document.createElement('div'); tooltip.className = 'chart-tooltip'; tooltip.hidden = true;
+      buckets.forEach((bucket, index) => {
+        const column = document.createElement('div'); column.className = 'column';
+        const bar = document.createElement('div'); bar.className = 'bar'; bar.tabIndex = 0; bar.setAttribute('role', 'img');
+        const description = `${dateFormat.format(bucket.date)}: ${bucket.allowed} Allowed, ${bucket.denied} Denied`;
+        bar.setAttribute('aria-label', description);
+        bar.style.height = `${(bucket.allowed + bucket.denied) / ceiling * 146}px`;
+        for (const outcome of ['denied', 'allowed']) {
+          const segment = document.createElement('span'); segment.className = `segment ${outcome}`;
+          segment.style.height = `${bucket[outcome] / ceiling * 146}px`; bar.append(segment);
+        }
+        for (const event of ['mouseenter', 'focus']) bar.addEventListener(event, () => { tooltip.textContent = description; tooltip.hidden = false; });
+        for (const event of ['mouseleave', 'blur']) bar.addEventListener(event, () => { tooltip.hidden = true; });
+        const label = document.createElement('span'); label.className = 'date';
+        const interval = Math.ceil(buckets.length / 7);
+        label.textContent = index % interval === 0 || index === buckets.length - 1
+          ? (buckets.length <= 7 ? weekday.format(bucket.date) : dateFormat.format(bucket.date)) : '';
+        column.append(bar, label); columns.append(column);
+      });
+      plot.append(grid, columns, tooltip); chart.append(plot);
+    }
+    function applyFilters() {
+      const days = Number(document.getElementById('range').value);
+      const client = document.getElementById('client').value;
+      const account = document.getElementById('account').value;
+      const type = document.getElementById('event').value;
+      const start = dayAt(1 - days);
+      const end = dayAt(1);
+      const filtered = records.filter(record => record.time >= start && record.time < end
+        && (!client || record.client === client) && (!account || record.account === account)
+        && (!type || record.type === type));
+      const checks = filtered.filter(record => record.type === 'CHECK');
+      document.getElementById('checks').textContent = String(checks.length);
+      document.getElementById('allowed').textContent = String(checks.filter(record => record.result === 'Allowed').length);
+      document.getElementById('denied').textContent = String(checks.filter(record => record.result === 'Denied').length);
+      document.getElementById('changes').textContent = String(filtered.filter(record => ['CREATE', 'EDIT'].includes(record.type)).length);
+      const buckets = Array.from({ length: days }, (_, i) => ({ date: dayAt(1 - days + i), allowed: 0, denied: 0 }));
+      const byDay = new Map(buckets.map(bucket => [dayKey(bucket.date), bucket]));
+      checks.forEach(record => { byDay.get(dayKey(record.time))[record.result.toLowerCase()]++; });
+      renderChart(buckets);
+      const body = document.getElementById('events'); body.replaceChildren();
+      filtered.sort((a, b) => b.time - a.time).slice(0, 4).forEach(record => {
+        const row = document.createElement('tr');
+        const values = [`${dateFormat.format(record.time)}, ${timeFormat.format(record.time)}`, record.actor, `${actionNames[record.type]}${record.account ? ` ${record.account}` : ''}`, record.result];
+        values.forEach((value, index) => { const cell = document.createElement('td'); cell.textContent = value; if (index === 3) cell.className = `result-${record.result.toLowerCase()}`; row.append(cell); });
+        body.append(row);
+      });
+      if (!filtered.length) body.innerHTML = '<tr><td colspan="4" class="empty">No audit events found</td></tr>';
+      document.getElementById('update-status').textContent = `Reports updated: ${checks.length} checks, ${filtered.length} audit events. Synthetic local data.`;
+    }
+    document.getElementById('filters').addEventListener('submit', event => { event.preventDefault(); applyFilters(); });
+    applyFilters();
   </script>
 </body>
-
 </html>

@@ -2,6 +2,9 @@
 
 **Document Type:** UX System Experience Specification (`EXPERIENCE.md`)  
 **Status:** Final  
+**Updated:** 2026-12-03 — Audit & Reports screenshot alignment
+
+**Visual reference:** [Audit & Reports screenshot](../screenshots/audit%20%26%20reports.png)
 **Target Platform:** Desktop Web Application (Modern Google Chrome, Microsoft Edge)  
 **Implementation Stack:** React 18+ / React Router / TanStack Query / React Hook Form / MUI v6  
 **Design Authority:** Sally, Lead UX Designer  
@@ -382,46 +385,63 @@ Route: `/reports`
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
 │  Audit & Reports                           [Export CSV] [Export PDF]       │
-│                                            Observability dashboard (NewRelic) ↗
+│  Audit & Reports                                                          │
 ├────────────────────────────────────────────────────────────────────────────┤
-│  Date Range [Last 7 days ▾]  Client [All Clients ▾]  Account # [      ]    │
-│  Event Type [All Events  ▾]  [Apply]                                       │
+│  [Filter] [Last 7 days ▾] [Client ▾] [Account #] [Event Type ▾] [Search]    │
 ├────────────────────────────────────────────────────────────────────────────┤
 │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐       │
+│  │ 1248      ↗  │ │ 1196      ↗  │ │ 52        ↗  │ │ 9         ↗ │       │
 │  │ Checks run   │ │ Allowed      │ │ Denied       │ │ Limit changes│       │
-│  │ 1,248        │ │ 1,196        │ │ 52           │ │ 9            │       │
 │  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘       │
 ├────────────────────────────────────────────────────────────────────────────┤
-│  Entitlement checks per day (Stacked Bar Chart: Allowed Green / Denied Red)│
-│  [■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■] │
-├────────────────────────────────────────────────────────────────────────────┤
-│  Time           User         Action            Result                      │
-├────────────────────────────────────────────────────────────────────────────┤
-│  Nov 30, 14:02  Bank User    Check 1234        Allowed                     │
-│  Nov 30, 13:47  Bank User    Edit 4567         Saved                       │
-│  Nov 30, 11:15  SoftPro      Check 8901        Denied                      │
-│  Nov 30, 09:30  Bank User    Sign in (SSO)     Success                     │
+│  Entitlement Checks per day          Audit Trail                          │
+│  ┌──────────────────────────────┐    ┌─────────────────────────────────┐ │
+│  │ Stacked daily volume chart   │    │ Time | User | Action | Result   │ │
+│  │ Allowed: blue; Denied: pink   │    │ ...newest events first...       │ │
+│  │ Legend beneath plot          │    └─────────────────────────────────┘ │
+│  └──────────────────────────────┘    [Observability Dashboard       ↗]   │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 9.1 Filter Controls & Client Isolation (`PRD-029`, `AD-8`)
-- Filter Bar: Date Range ("Last 7 days" default, "Today", "Last 30 days"), Client dropdown, Account # input, Event Type dropdown ("All Events", "Sign in", "Sign out", "Check", "Create", "Edit"), and "Apply" button.
+- **Visual authority:** [Approved screenshot](../screenshots/audit%20%26%20reports.png); [DESIGN.md 3.10–3.11](DESIGN.md#310-summary-tiles-audit--reports) specifies the local styling overrides. Keep the existing CES AppShell.
+- Filter strip order: decorative filter glyph, Date Range ("Last 7 days" default, "Today", "Last 30 days"), single-select Client ("Client" means all held clients, then named held clients), digits-only Account # text input (blank means all accounts), Event Type ("Event Type" means all, then "Sign in", "Sign out", "Check", "Create", "Edit"), and "Search".
+- **Explicit apply:** Search performs the PRD's Apply action; Enter in the filter form does the same. Editing filters alone does not fetch. On apply, one `GET /api/v1/reports` updates tiles, chart and table together for the same scope. Do not add From/To date fields, client multi-select, or a dropdown of account numbers.
 - User Isolation: User sees operational events for held clients + their own sign-in/sign-out events.
+- Client/account-specific filters must not leak other clients' events. Sign-in/out visibility remains caller-scoped per the backend contract; the UI must not invent client ownership for authentication events.
 
 ### 9.2 Summary Metric Tiles (`PRD-030`)
-- 4 Cards: Checks run (`1,248`), Allowed (`1,196` in green), Denied (`52` in red), Limit changes (`9`). Live check/edit actions immediately increment these counters.
+- Four number-first outlined tiles: Checks run (`1248`), Allowed (`1196`), Denied (`52`), Limit changes (`9`). Examples illustrate the screenshot, not hard-coded production values. All are counts; limit changes includes Create and Edit.
+- Green/blue/red/amber outlines and decorative trend icons follow DESIGN.md 3.10. Trend icons do not represent computed growth.
+- After successful check/create/edit and revisiting reports, fetch current aggregates for the applied scope; never increment arbitrary cached totals outside that scope.
 
 ### 9.3 Daily Trend Chart (`PRD-031`)
-- Recharts stacked bar chart titled "Entitlement checks per day".
-- Green segment: Allowed checks. Red segment: Denied checks. Interactive hover tooltip showing exact date, allowed count, and denied count.
+- Left-hand panel heading: "Entitlement Checks per day". Recharts stacked daily bar chart with blue Allowed segments and pink Denied caps; this screenshot-approved visual override replaces the prior green/red encoding on reports only.
+- X-axis: calendar days in the applied range; compact weekday labels may be used for seven days, but tooltips and accessible descriptions identify the full date. Longer ranges use readable date labels. Y-axis: count, zero baseline, scale derived from the returned data.
+- Legend below plot, Allowed then Denied. Hover and keyboard-focus affordances expose exact date, Allowed and Denied counts. Provide an accessible chart summary/data alternative so color and hover are not the only ways to read values.
 
 ### 9.4 Audit Trail Table (`PRD-032`)
-- Exactly 4 columns: `Time` (formatted `"MMM d, HH:mm"` per AD-3 / PRD-032, e.g. `"Nov 30, 14:02"`), `User`, `Action`, `Result`.
-- Results rendered with semantic status pills: "Allowed" (green), "Denied" (red), "Saved" (blue), "Success" (green), "Failed" (red).
+- Right-hand panel titled "Audit Trail", exactly four columns: `Time`, `User`, `Action`, `Result`; newest first. Time retains local `"MMM d, HH:mm"` per AD-3 (not the screenshot's ambiguous time-only format).
+- Canonical current-day sample rows: `14:02 / Bank User / Check 1234 / Allowed`, `13:47 / Bank User / Edit 4567 / Saved`, `11:15 / SoftPro / Check 8901 / Denied`, `09:30 / Bank User / Sign in (SSO) / Success`; prepend the current local date when rendered.
+- Results are inline semantic text, not pills: Allowed/Success green, Denied/Failed red, Saved neutral. Do not replace these with Timestamp/Actor/Event Type/Details or event-type chips.
 
 ### 9.5 Placeholders (`PRD-033`, `PRD-034`, `UI-05`)
-- `Export CSV` / `Export PDF` buttons: Clicking displays non-blocking toast: *"Coming soon"*.
-- `Observability dashboard (NewRelic) ↗` link: Clicking displays non-blocking toast: *"Coming soon"*.
+- Header actions: green-filled `Export CSV` and green-outline `Export PDF`, both with download icons. Clicking shows *"Coming soon"*, without downloading.
+- Below the Audit Trail: full-width blue `Observability Dashboard` button with a trend/external-direction icon. Accessible description: "NewRelic observability dashboard placeholder". Clicking shows *"Coming soon"*, without navigation. This is the screenshot's visible label for the PRD's NewRelic placeholder, not a new integration.
+
+### 9.6 States, Keyboard & Responsive Layout
+
+| State | Required behavior |
+| :--- | :--- |
+| Initial loading | Retain header/filter layout; mark dashboard busy, show tile/chart/table skeletons and a polite "Loading reports" status. Never present invented zero totals while fetching. |
+| Applying filters | Keep draft controls available; disable duplicate Search requests, mark all three data regions busy, announce completion. Replace the snapshot together; do not mix old metrics and new rows. |
+| No matching events | Show zero counts, an empty chart message "No checks in this period", and table message "No audit events found". These regions can be independently empty (e.g. Edit-only filter has changes but no check bars). |
+| Error | Show server detail in an error alert with Retry for the last applied scope. Do not label stale data as the new scope or silently substitute zeros. |
+| Unauthorized | Follow existing session-expiry handling; never retain a previous user's report data. |
+| Keyboard | Date Range → Client → Account # → Event Type → Search; exports and Observability are native buttons. Every filter has an accessible name; chart counts have a non-pointer alternative; toast uses a polite live region. |
+| Narrow desktop/mobile | Below 1000px wrap filters, use two KPI columns and stack chart above Audit Trail; below 600px use one KPI column. Permit table-container scrolling only when needed; no page-level horizontal overflow. |
+
+**Scope:** Screenshot alignment changes presentation, not client authorization, append-only auditing, metric formulas or placeholder behavior. The [HTML mockup](mockup-audit-reports.html) is an in-browser synthetic-data demonstration, not a backend implementation: counts/chart use all matching synthetic events, while the table previews the four newest matching rows to reproduce the screenshot. Its navigation returns to the mockup index; it does not implement application routing, server loading/error states or session authorization. Production must implement the states above and the full authorized audit results, not this preview limit.
 
 ---
 

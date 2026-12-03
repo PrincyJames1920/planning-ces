@@ -2,6 +2,9 @@
 
 **Document Type:** UX System Design Specification (`DESIGN.md`)  
 **Status:** Final  
+**Updated:** 2026-12-03 — Audit & Reports screenshot alignment
+
+**Visual reference:** [Audit & Reports screenshot](../screenshots/audit%20%26%20reports.png)
 **Target Platform:** Desktop Web Application (Modern Google Chrome, Microsoft Edge)  
 **Implementation Stack:** React 18+ / TypeScript / Material UI (MUI v6) per Architecture AD-13  
 **Design Authority:** Sally, Lead UX Designer  
@@ -230,11 +233,26 @@ A strict **8px base grid** (with 4px half-steps) governs all spacing:
   - Contrast: **5.91:1 against `#FEF2F2` [PASS WCAG AA]**.
 
 ### 3.10 Summary Tiles (Audit & Reports)
-- **Layout:** Grid of 4 columns, card height 96px, background `#FFFFFF`, border `1px solid #E2E8F0`, border-radius 10px, padding 16px.
-- **Tile 1 (Checks run):** Label "Checks run" (`#64748B`), Value `1,248` (24px Bold `#1E293B`).
-- **Tile 2 (Allowed):** Label "Allowed" (`#15803D`), Value `1,196` (24px Bold `#15803D`), subtle mint pill icon.
-- **Tile 3 (Denied):** Label "Denied" (`#B91C1C`), Value `52` (24px Bold `#B91C1C`), subtle rose pill icon.
-- **Tile 4 (Limit changes):** Label "Limit changes" (`#64748B`), Value `9` (24px Bold `#1E293B`).
+- **Source and precedence:** The [approved Audit & Reports screenshot](../screenshots/audit%20%26%20reports.png) governs this screen's layout, labels and visual encoding. This section and 3.11 override generic card/table styling only inside `/reports`; all other screens remain unchanged.
+- **Layout:** Four equal-width compact tiles within one white dashboard surface; 80px minimum height, 16px padding, 4px radius, 1px colored border. Number first (18px bold, `color.text.primary`), label below (12px medium), small decorative rising-trend arrow top-right. Numbers use tabular figures. Example counts `1248`, `1196`, `52`, `9` are illustrative, never fixed KPI values.
+- **Tile accents:** Checks run: `color.reports.checks` (`#15803D`) on white; Allowed: `color.reports.allowed` (`#006EA8`) on `#F0FAFF`; Denied: `color.reports.denied` (`#B91C1C`) on `#FFF8F9`; Limit changes: `color.reports.changes` (`#B45309`) on white. Use each accent for border, label and arrow. The darker blue/amber/red text preserves AA readability instead of copying low-contrast screenshot text.
+- **Metric semantics:** Counts of checks, allowed checks, denied checks, and Create + Edit events respectively; not percentages or active-entitlement counts. `Checks run = Allowed + Denied` for the same applied scope.
+
+### 3.11 Audit & Reports Dashboard Composition
+
+| Region | Screenshot-aligned treatment |
+| :--- | :--- |
+| Header | Page title "Audit & Reports", then smaller context line "Audit & Reports"; right-aligned download-icon actions, solid green "Export CSV" and green-outline "Export PDF". Use existing `color.action.checkGreen` / `checkHover`, 36px controls, 4px radius. |
+| Dashboard surface | One white panel; 16px internal padding, 16–24px section gaps, 4px radius, no heavy elevation. Retain the existing 240px CES sidebar and 64px top bar, not the screenshot's bank trademark or solid-blue navigation treatment. |
+| Filter strip | Pale `color.surface.subtle` band; filter glyph, date preset, Client, Account #, Event Type, then blue-outline "Search", all on one desktop row. Field height 36px, 4px radius. Labels remain programmatically associated even where the screenshot uses inline placeholders. |
+| Lower content | Two equal columns with 24–32px gutter: chart left; Audit Trail right, with Observability Dashboard button directly below its table. Stack chart above table below 1000px; wrap filters and use two KPI columns below 1000px, one below 600px. No page-level horizontal overflow. |
+| Chart | Display heading "Entitlement Checks per day". Allowed bars use `color.reports.chartAllowed = #0994DC`; denied caps use `color.reports.chartDenied = #FF2563`. These local tokens override the earlier green/red chart convention, not check-result colors elsewhere. Axes/grid use existing secondary text/subtle borders; legend below plot, Allowed then Denied. Use actual counts and dates, a zero baseline, and an adaptive scale. |
+| Audit Trail | Heading above a bordered 4px-radius table. Title-case headers "Time", "User", "Action", "Result"; 12px headers and 13px body; subtle alternate-row tint. Result is plain semantic text rather than pills: green Allowed/Success, red Denied/Failed, neutral Saved. Text labels always accompany color. |
+| Observability | Full-width blue button under the Audit Trail, label "Observability Dashboard" and decorative rising-trend icon. Accessible description identifies the NewRelic placeholder. |
+
+**Intentional screenshot deviations:** Keep CES branding and the established AppShell; use accessible text colors; Account # remains a digits-only text input, not a dropdown; keep local `MMM d, HH:mm` timestamps rather than time-only cells; use actual range dates rather than fixed Mon–Sun labels; do not imply growth percentages from the decorative trend glyphs. Export/observability remain "Coming soon" placeholders. Search retains the PRD's explicit Apply behavior under the screenshot's label.
+
+**Theme mapping:** Add the reports-only accents and chart colors to the shared theme tokens when implementing; components must consume those tokens, never inline hex values. Do not change global `palette.success`, `palette.error`, result badges, or table styles to reproduce this one screen.
 
 ---
 
