@@ -227,7 +227,8 @@ Optional: account **9999** → **DENIED** — No entitlement found.
 3. Filter Event Type = **Check** → Search. Your checks from a minute ago appear at the top.
 4. Filter Event Type = **Edit** → Search. Your 4567 edit shows as "Saved".
 5. Click **Export CSV** → "Coming soon" (a placeholder by design).
-> **Status note to say honestly:** "The reports API is complete and merged. The dashboard screen is the story we're finishing now, so what you see is the current build of US-010." If the screen isn't ready on the day, show the Figma screenshot and call `GET /api/v1/reports` in Swagger instead.
+6. Point out: the tiles, chart and table all change together from one Search; times show in local "MMM d, HH:mm"; Results are shown as text (Allowed / Denied / Saved / Success), not colour alone.
+> "This completes EPIC-05. The reports API (US-009) and the dashboard (US-010) are both merged, and all ten US-010 acceptance criteria, AC-093 to AC-102, have named tests."
 
 Close the loop:
 > "That's the full journey from the PRD, success metric SM-1: sign in, find, create, edit, check ALLOWED and DENIED, and see it all in the audit trail."
@@ -237,7 +238,7 @@ Close the loop:
 ## 9. Quality and evidence (3 minutes) — showcase: *Quality*
 
 - **Backend:** 142 automated tests in 21 test classes (JUnit 5, MockMvc, ArchUnit). Spotless formatting, Checkstyle and JaCoCo coverage ≥ 80% all run in `mvnw verify`.
-- **Frontend:** Vitest + React Testing Library + MSW. ESLint (with accessibility rules), Prettier, strict TypeScript, coverage ≥ 80%.
+- **Frontend:** 88 automated tests in 9 suites, using Vitest + React Testing Library + MSW. ESLint (with accessibility rules), Prettier, strict TypeScript, coverage ≥ 80%.
 - **Traceability:** each AC has a test whose name contains its ID.
 - **Accessibility:** target WCAG 2.1 AA; colour contrast audited in DESIGN.md; keyboard navigation and focus trap in the Check modal.
 - **Per-story compliance checklist:** governance CHECK-01..CHECK-15.
@@ -251,10 +252,10 @@ Close the loop:
 - EPIC-02 Directory and search: done
 - EPIC-03 Create and edit: done
 - EPIC-04 Check decision engine and popup: done
-- EPIC-05 Reports API (US-009): done. Reports dashboard (US-010): in progress.
+- EPIC-05 Audit & Reports: done (US-009 reports API, US-010 dashboard)
+- All 5 epics, 10 stories and 102 acceptance criteria are delivered.
 
 **Open in the POC (next sprint)**
-- Finish and merge US-010 (Audit & Reports dashboard).
 - End-to-end browser tests with Playwright (pinned in the stack, not yet written).
 - Final traceability report: PRD → AC → test.
 - Housekeeping: close out build-plan statuses, and the small follow-up of scoping `/ref/clients` to the user's held clients on the server.
@@ -286,7 +287,7 @@ Close the loop:
 - **Not done yet:** a screen-reader (NVDA/JAWS) audit and automated axe checks. Mobile is out of POC scope.
 - **Static by design:** mock SSO; data held in memory and reset on restart; fixed "used today"; audit history generated at startup; fixed reference lists; RTP Send only.
 - **Placeholders:** Export CSV/PDF, Observability, Workflow (V2), Forgot password, top-bar search and bell.
-- **Unfinished:** US-010 screen, end-to-end tests, server-side scoping of the client list, traceability report, Git enforcement (hooks, branch protection, CI), maker-checker.
+- **Unfinished:** end-to-end tests, server-side scoping of the client list, traceability report, Git enforcement (hooks, branch protection, CI), maker-checker.
 
 ---
 
