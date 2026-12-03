@@ -417,13 +417,15 @@ Route: `/reports`
 
 ### 9.3 Daily Trend Chart (`PRD-031`)
 - Left-hand panel heading: "Entitlement Checks per day". Recharts stacked daily bar chart with blue Allowed segments and pink Denied caps; this screenshot-approved visual override replaces the prior green/red encoding on reports only.
-- X-axis: calendar days in the applied range; compact weekday labels may be used for seven days, but tooltips and accessible descriptions identify the full date. Longer ranges use readable date labels. Y-axis: count, zero baseline, scale derived from the returned data.
+- X-axis: calendar days in the applied range; use compact weekday labels for up to seven days, but tooltips and accessible descriptions identify the full date including year. Longer ranges use readable date labels. Cap bar widths at 28px to retain space between daily stacks. Y-axis: count, zero baseline, scale derived from the returned data.
 - Legend below plot, Allowed then Denied. Hover and keyboard-focus affordances expose exact date, Allowed and Denied counts. Provide an accessible chart summary/data alternative so color and hover are not the only ways to read values.
 
 ### 9.4 Audit Trail Table (`PRD-032`)
 - Right-hand panel titled "Audit Trail", exactly four columns: `Time`, `User`, `Action`, `Result`; newest first. Time retains local `"MMM d, HH:mm"` per AD-3 (not the screenshot's ambiguous time-only format).
 - Canonical current-day sample rows: `14:02 / Bank User / Check 1234 / Allowed`, `13:47 / Bank User / Edit 4567 / Saved`, `11:15 / SoftPro / Check 8901 / Denied`, `09:30 / Bank User / Sign in (SSO) / Success`; prepend the current local date when rendered.
 - Results are inline semantic text, not pills: Allowed/Success green, Denied/Failed red, Saved neutral. Do not replace these with Timestamp/Actor/Event Type/Details or event-type chips.
+- Hide the table scrollbar while retaining scrolling; expose a keyboard-focusable, named scroll region.
+- Keep a 28px non-scrolling bottom inset inside the table frame so scrolling rows do not touch the frame's bottom border.
 
 ### 9.5 Placeholders (`PRD-033`, `PRD-034`, `UI-05`)
 - Header actions: green-filled `Export CSV` and green-outline `Export PDF`, both with download icons. Clicking shows *"Coming soon"*, without downloading.
@@ -439,7 +441,7 @@ Route: `/reports`
 | Error | Show server detail in an error alert with Retry for the last applied scope. Do not label stale data as the new scope or silently substitute zeros. |
 | Unauthorized | Follow existing session-expiry handling; never retain a previous user's report data. |
 | Keyboard | Date Range → Client → Account # → Event Type → Search; exports and Observability are native buttons. Every filter has an accessible name; chart counts have a non-pointer alternative; toast uses a polite live region. |
-| Narrow desktop/mobile | Below 1000px wrap filters, use two KPI columns and stack chart above Audit Trail; below 600px use one KPI column. Permit table-container scrolling only when needed; no page-level horizontal overflow. |
+| Narrow desktop/mobile | Below 1100px stack chart above Audit Trail to leave room for the four table columns. Below 1000px wrap filters and use two KPI columns; below 600px use one KPI column. Permit table-container scrolling only when needed; no page-level horizontal overflow. |
 
 **Scope:** Screenshot alignment changes presentation, not client authorization, append-only auditing, metric formulas or placeholder behavior. The [HTML mockup](mockup-audit-reports.html) is an in-browser synthetic-data demonstration, not a backend implementation: counts/chart use all matching synthetic events, while the table previews the four newest matching rows to reproduce the screenshot. Its navigation returns to the mockup index; it does not implement application routing, server loading/error states or session authorization. Production must implement the states above and the full authorized audit results, not this preview limit.
 
